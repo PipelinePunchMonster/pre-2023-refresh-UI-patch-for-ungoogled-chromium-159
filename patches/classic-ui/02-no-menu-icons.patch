@@ -1,0 +1,42 @@
+diff --git a/chrome/browser/ui/toolbar/app_menu_model.cc b/chrome/browser/ui/toolbar/app_menu_model.cc
+index c8fc437c..23fca512 100644
+--- a/chrome/browser/ui/toolbar/app_menu_model.cc
++++ b/chrome/browser/ui/toolbar/app_menu_model.cc
+@@ -253,10 +253,7 @@ void AddItemWithStringIdAndVectorIcon(ui::SimpleMenuModel* model,
+                                       int command_id,
+                                       int string_id,
+                                       const gfx::VectorIcon& vector_icon) {
+-  return model->AddItemWithStringIdAndIcon(
+-      command_id, string_id,
+-      ui::ImageModel::FromVectorIcon(vector_icon, ui::kColorMenuIcon,
+-                                     ui::SimpleMenuModel::kDefaultIconSize));
++  model->AddItemWithStringId(command_id, string_id);
+ }
+ 
+ ////////////////////////////////////////////////////////////////////////////////
+@@ -266,10 +263,7 @@ void AddSubMenuWithStringIdAndVectorIcon(ui::SimpleMenuModel* model,
+                                          int string_id,
+                                          ui::MenuModel* sub_menu,
+                                          const gfx::VectorIcon& vector_icon) {
+-  return model->AddSubMenuWithStringIdAndIcon(
+-      command_id, string_id, sub_menu,
+-      ui::ImageModel::FromVectorIcon(vector_icon, ui::kColorMenuIcon,
+-                                     ui::SimpleMenuModel::kDefaultIconSize));
++  model->AddSubMenuWithStringId(command_id, string_id, sub_menu);
+ }
+ 
+ const gfx::VectorIcon& GetSendTabToSelfIcon() {
+@@ -792,12 +786,7 @@ bool ArePromotionsEnabled() {
+ void SetCommandIcon(ui::SimpleMenuModel* model,
+                     int command_id,
+                     const gfx::VectorIcon& vector_icon) {
+-  auto index = model->GetIndexOfCommandId(command_id);
+-  if (index) {
+-    model->SetIcon(index.value(), ui::ImageModel::FromVectorIcon(
+-                                      vector_icon, ui::kColorMenuIcon,
+-                                      ui::SimpleMenuModel::kDefaultIconSize));
+-  }
++  // Classic UI: menu items have no leading icon.
+ }
+ 
+ ////////////////////////////////////////////////////////////////////////////////

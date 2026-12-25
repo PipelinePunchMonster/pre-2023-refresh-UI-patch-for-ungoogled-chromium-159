@@ -23,3 +23,7 @@ ungoogled-chromium/windows/windows-fix-missing-includes.patch
 ungoogled-chromium/windows/windows-fix-unsupported-llvm-flags.patch
 ungoogled-chromium/windows/windows-fix-python.patch
 ungoogled-chromium/windows/windows-fix-typescript-lib-dom.patch
+classic-ui/01-colors.patch
+classic-ui/02-no-menu-icons.patch
+classic-ui/03-toolbar-sizes.patch
+classic-ui/04-tab-shape.patch
