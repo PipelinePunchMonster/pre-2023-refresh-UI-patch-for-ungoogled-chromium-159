@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/layout_constants.cc b/chrome/browser/ui/layout_constants.cc
-index 01c89d9f..4e15fc75 100644
+index 01c89d9f..50c747de 100644
 --- a/chrome/browser/ui/layout_constants.cc
 +++ b/chrome/browser/ui/layout_constants.cc
 @@ -29,7 +29,7 @@ int GetLayoutConstant(LayoutConstant constant) {
@@ -20,15 +20,6 @@ index 01c89d9f..4e15fc75 100644
      case LayoutConstant::kWebAppMenuButtonSize:
        return 24;
      case LayoutConstant::kWebAppPageActionIconSize:
-@@ -88,7 +88,7 @@ int GetLayoutConstant(LayoutConstant constant) {
-     case LayoutConstant::kLocationBarTrailingDecorationInnerPadding:
-       return touch_ui ? 3 : 8;
-     case LayoutConstant::kLocationBarHeight:
--      return touch_ui ? 36 : 34;
-+      return touch_ui ? 36 : 28;
-     // LINT.IfChange(LocationBarIconSize)
-     case LayoutConstant::kLocationBarIconSize:
-       return touch_ui ? 20 : 16;
 @@ -100,7 +100,7 @@ int GetLayoutConstant(LayoutConstant constant) {
      case LayoutConstant::kLocationBarLeadingIconSize:
        return GetLayoutConstant(LayoutConstant::kLocationBarIconSize);
