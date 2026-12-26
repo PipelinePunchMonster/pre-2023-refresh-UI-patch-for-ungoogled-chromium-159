@@ -1,0 +1,185 @@
+# Rebuilds only what changed, starting from the build tree a previous run saved.
+# Run it from the Actions tab and paste the address of the run that has "build-artifact".
+name: rebuild-ui
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: 'Address (URL) or number of the run that has build-artifact'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  rebuild-1:
+    runs-on: windows-2022
+    outputs:
+      finished: ${{ steps.build.outputs.finished }}
+    steps: &steps
+      - uses: actions/checkout@v7
+        with:
+          submodules: 'recursive'
+
+      - name: Find the run to download from
+        id: source
+        shell: python
+        env:
+          SOURCE_RUN: ${{ inputs.source_run }}
+          JOB: ${{ github.job }}
+          THIS_RUN: ${{ github.run_id }}
+        run: |
+          import os, re, sys
+          if os.environ['JOB'] != 'rebuild-1':
+              # An earlier job of this run already saved a newer tree.
+              run = os.environ['THIS_RUN']
+          else:
+              text = os.environ['SOURCE_RUN'].strip()
+              match = re.search(r'runs/(\d+)', text) or re.fullmatch(r'(\d+)', text)
+              if not match:
+                  sys.exit('Paste the run address, like https://github.com/NAME/REPO/actions/runs/1234567890')
+              run = match.group(1)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write(f'run_id={run}\n')
+
+      - name: Prepare
+        uses: ./.github/actions/prepare
+
+      - name: Download the saved build
+        uses: actions/download-artifact@v8
+        with:
+          name: build-artifact
+          path: C:\ungoogled-chromium-windows\build
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Unpack the saved build
+        shell: pwsh
+        run: |
+          7z x C:\ungoogled-chromium-windows\build\artifacts.zip -oC:\ungoogled-chromium-windows\build -y
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item C:\ungoogled-chromium-windows\build\artifacts.zip
+
+      - name: Apply new UI patches
+        shell: python
+        run: |
+          import os, shutil, subprocess, sys
+          from pathlib import Path
+
+          repo = Path(os.environ.get('REPO_DIR', r'C:\ungoogled-chromium-windows'))
+          src = repo / 'build' / 'src'
+          marker = src / 'classic-ui-applied.txt'
+          # The first full build already contained these five.
+          first_build = [f'classic-ui/{name}.patch' for name in (
+              '01-colors', '02-no-menu-icons', '03-toolbar-sizes',
+              '04-tab-shape', '05-toolbar-icons')]
+          first_time = not marker.exists()
+          applied = first_build if first_time else marker.read_text().split()
+          series = (repo / 'patches' / 'series').read_text().split()
+          new = [p for p in series if p.startswith('classic-ui/') and p not in applied]
+          if first_time and not new:
+              sys.exit('No new patches: upload patches/series and patches/classic-ui first.')
+
+          patch = src / 'third_party' / 'git' / 'usr' / 'bin' / 'patch.exe'
+          if not patch.exists():
+              patch = shutil.which('patch') or r'C:\Program Files\Git\usr\bin\patch.exe'
+          command = [str(patch), '-p1', '--forward', '--ignore-whitespace', '--no-backup-if-mismatch']
+          for name in new:
+              data = (repo / 'patches' / name).read_bytes().replace(b'\r\n', b'\n')
+              subprocess.run(command + ['--dry-run'], input=data, cwd=src, check=True)
+              subprocess.run(command, input=data, cwd=src, check=True)
+              applied.append(name)
+              print('Applied', name)
+          marker.write_text('\n'.join(applied) + '\n')
+
+      - name: Build
+        id: build
+        shell: pwsh
+        run: |
+          Set-Location C:\ungoogled-chromium-windows
+          python -m pip install httplib2==0.22.0 clang==21.1.7
+          python build.py --ci -j 2
+          $code = $LASTEXITCODE
+          $finished = if ($code -eq 0) { 'true' } else { 'false' }
+          "code=$code" >> $env:GITHUB_OUTPUT
+          "finished=$finished" >> $env:GITHUB_OUTPUT
+          exit 0
+
+      - name: Upload the finished browser
+        if: ${{ steps.build.outputs.code == '0' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: chromium
+          path: C:\ungoogled-chromium-windows\build\ungoogled-chromium*
+          compression-level: 0
+          retention-days: 14
+          overwrite: true
+          if-no-files-found: error
+
+      # The tree is saved even after success or a compile error, so the next change is quick too.
+      - name: Pack the build tree
+        if: ${{ !cancelled() && steps.build.outputs.code != '' }}
+        shell: pwsh
+        run: |
+          Start-Sleep -Seconds 5
+          7z a -tzip C:\ungoogled-chromium-windows\artifacts.zip C:\ungoogled-chromium-windows\build\src -mx=3 -mtc=on
+          if ($LASTEXITCODE -gt 1) { exit $LASTEXITCODE }
+          exit 0
+
+      - name: Save the build tree
+        if: ${{ !cancelled() && steps.build.outputs.code != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-artifact
+          path: C:\ungoogled-chromium-windows\artifacts.zip
+          compression-level: 0
+          retention-days: 14
+          overwrite: true
+          if-no-files-found: error
+
+      - name: Report
+        if: ${{ steps.build.outputs.code != '0' }}
+        shell: pwsh
+        env:
+          CODE: ${{ steps.build.outputs.code }}
+        run: |
+          if ($env:CODE -eq '124') {
+            Write-Host '::notice::Time limit reached, the next job continues. If this was the last job, run the workflow again with the address of this run.'
+            exit 0
+          }
+          Write-Host "::error::Build failed with code $env:CODE. Open the Build step above for the error."
+          exit 1
+
+  rebuild-2:
+    needs: rebuild-1
+    if: needs.rebuild-1.outputs.finished == 'false'
+    runs-on: windows-2022
+    outputs:
+      finished: ${{ steps.build.outputs.finished }}
+    steps: *steps
+
+  rebuild-3:
+    needs: rebuild-2
+    if: needs.rebuild-2.outputs.finished == 'false'
+    runs-on: windows-2022
+    outputs:
+      finished: ${{ steps.build.outputs.finished }}
+    steps: *steps
+
+  rebuild-4:
+    needs: rebuild-3
+    if: needs.rebuild-3.outputs.finished == 'false'
+    runs-on: windows-2022
+    outputs:
+      finished: ${{ steps.build.outputs.finished }}
+    steps: *steps
+
+  rebuild-5:
+    needs: rebuild-4
+    if: needs.rebuild-4.outputs.finished == 'false'
+    runs-on: windows-2022
+    outputs:
+      finished: ${{ steps.build.outputs.finished }}
+    steps: *steps
