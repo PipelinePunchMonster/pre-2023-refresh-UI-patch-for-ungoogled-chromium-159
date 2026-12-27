@@ -1,0 +1,937 @@
+diff --git a/chrome/app/vector_icons/download_in_progress_chrome_refresh_old.icon b/chrome/app/vector_icons/download_in_progress_chrome_refresh_old.icon
+index 82eea34ca..72ecbbaf6 100644
+--- a/chrome/app/vector_icons/download_in_progress_chrome_refresh_old.icon
++++ b/chrome/app/vector_icons/download_in_progress_chrome_refresh_old.icon
+@@ -2,14 +2,15 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
+-CANVAS_DIMENSIONS, 20,
+-R_MOVE_TO, 10, 15,
+-R_LINE_TO, -5, -5,
+-R_LINE_TO, 1.4, -1.45,
+-R_LINE_TO, 2.6, 2.6,
+-V_LINE_TO, 5,
+-R_H_LINE_TO, 2,
+-R_V_LINE_TO, 6.15,
+-R_LINE_TO, 2.6, -2.6,
+-LINE_TO, 15, 10,
++CANVAS_DIMENSIONS, 16,
++MOVE_TO, 11.37f, 6.99f,
++LINE_TO, 12.69f, 8.31f,
++LINE_TO, 8, 13,
++LINE_TO, 3.31f, 8.31f,
++LINE_TO, 4.63f, 6.99f,
++LINE_TO, 7, 9.41f,
++V_LINE_TO, 3,
++H_LINE_TO, 9,
++V_LINE_TO, 9.41f,
++LINE_TO, 11.37f, 6.99f,
+ CLOSE
+diff --git a/chrome/browser/resources/downloads/item.css b/chrome/browser/resources/downloads/item.css
+index 71ae0c1a7..ee6758eae 100644
+--- a/chrome/browser/resources/downloads/item.css
++++ b/chrome/browser/resources/downloads/item.css
+@@ -21,57 +21,6 @@
+   outline: none;
+ }
+ 
+-:host-context([webui-refresh-2026]) {
+-  --controlled-by-active-color: var(--cr-primary-text-color);
+-  --controlled-by-active-link-color: var(--cr-link-color);
+-  --controlled-by-inactive-color: var(--cr-secondary-text-color);
+-
+-  #date {
+-    color: var(--cr-primary-text-color);
+-  }
+-
+-  #action-icon-buttons {
+-    --iron-icon-fill-color: var(--cr-secondary-text-color);
+-  }
+-
+-  #content.is-active {
+-    background-color: var(--color-download-manager-item-background);
+-  }
+-
+-  #fileLink {
+-    color: var(--cr-link-color);
+-  }
+-
+-  #content:not(.is-active) {
+-    background-color: var(--color-download-manager-item-background-inactive);
+-    border: none;
+-    color: var(--color-download-manager-item-inactive);
+-  }
+-
+-  #details {
+-    border: none;
+-  }
+-
+-  #tag {
+-    color: var(--cr-secondary-text-color);
+-  }
+-
+-  .description,
+-  .is-active .description[icon-color=''] {
+-    color: var(--cr-primary-text-color);
+-  }
+-
+-  #file-icon-wrapper cr-icon[icon-color='red'],
+-  .description[description-color='red'] {
+-    color: var(--color-download-manager-item-error);
+-  }
+-
+-  #progress {
+-    --cr-progress-active-color: var(--color-download-manager-progress);
+-    --cr-progress-container-color: var(--md-background-color);
+-  }
+-}
+-
+ @media (prefers-color-scheme: dark) {
+   :host {
+     --controlled-by-active-color: inherit;
+@@ -81,6 +30,8 @@
+ }
+ 
+ cr-button {
++  --cr-button-height: 32px;
++  border-radius: 4px;
+   font-weight: 500;
+   margin: 0;
+   min-width: auto;
+@@ -102,46 +53,57 @@ cr-button {
+ 
+ #content {
+   border-radius: var(--cr-card-border-radius);
++  display: flex;
++  flex: none;
++  flex-direction: column;
+   margin: 6px auto;
+-  min-height: 75px;
++  min-height: 103px;
+   width: var(--downloads-card-width);
+-  max-width: calc(100% - 2 * var(--downloads-card-margin));
+ }
+ 
+ #main-content {
+   display: flex;
+-  flex: none;
++  flex: 1 0 auto;
+ }
+ 
+ #content.is-active {
+-  background-color: var(--cr-card-background-color);
+   box-shadow: var(--cr-card-shadow);
+ }
+ 
+ @media (prefers-color-scheme: light) {
+-  #content:not(.is-active) {
+-    /* GM3 color for "filled cards" */
+-    background-color: rgb(221, 227, 234);
++  #content.is-active {
++    background-color: var(--cr-card-background-color);
++  }
++}
++
++@media (prefers-color-scheme: dark) {
++  #content.is-active {
++    background-color: var(--cr-card-background-color);
+   }
+ }
+ 
++#content:not(.is-active) {
++  background: rgba(255, 255, 255, .6);
++  border: 1px var(--google-grey-300) solid;
++}
++
+ @media (prefers-color-scheme: dark) {
+   #content:not(.is-active) {
+-    /* GM3 color for "filled cards" */
+-    background-color: rgb(51, 53, 55);
++    background: none;
+     border-color: var(--google-grey-800);
+   }
+ }
+ 
+ #details {
++  border-inline-start: 1px #d8d8d8 solid;
+   display: flex;
+   flex: 1;
+   flex-direction: column;
+-  min-width: 0;  /* This allows #fileLink to elide correctly. */
+-  padding-bottom: 16px;
++  min-width: 0;  /* This allows #url to elide correctly. */
++  padding-bottom: 12px;
+   padding-inline-end: 16px;
+   padding-inline-start: var(--downloads-card-margin);
+-  padding-top: 18px;
++  padding-top: 16px;
+ }
+ 
+ @media (prefers-color-scheme: dark) {
+@@ -150,6 +112,16 @@ cr-button {
+   }
+ }
+ 
++#content:not(.is-active) #details {
++  color: rgba(27, 27, 27, .6);
++}
++
++@media (prefers-color-scheme: dark) {
++  #content:not(.is-active) #details {
++    color: rgba(var(--google-grey-500-rgb), .6);
++  }
++}
++
+ #content:not(.is-active) #name {
+   text-decoration: line-through;
+ }
+@@ -166,10 +138,10 @@ cr-button {
+ }
+ 
+ .icon-wrapper {
+-  align-self: start;
++  align-self: center;
+   flex: none;
+   justify-content: center;
+-  margin: 18px 24px;
++  margin: 0 24px;
+ }
+ 
+ .icon,
+@@ -182,6 +154,11 @@ cr-button {
+   overflow: hidden;  /* Reduces file icon flicker on initial load. */
+ }
+ 
++#content:-webkit-any(.show-progress, .dangerous) #file-icon-wrapper {
++  align-self: flex-start;
++  padding-top: 16px;
++}
++
+ #content:not(.is-active) .icon {
+   filter: grayscale(100%);
+   opacity: .5;
+@@ -235,44 +212,46 @@ cr-button {
+   }
+ }
+ 
+-#title-area {
+-  display: flex;
+-  flex-direction: row;
++#name,
++#fileLink,
++#url {
++  max-width: 100%;
+ }
+ 
+ #name,
+ #fileLink {
+   font-weight: 500;
+-  max-width: 100%;
+-  overflow: hidden;
+-  text-align: start;
+-  text-overflow: ellipsis;
+-  white-space: nowrap;
+   word-break: break-all;
+ }
+ 
+ @media (prefers-color-scheme: light) {
+-  .is-active :-webkit-any(#fileLink) {
++  .is-active :-webkit-any(#name, #fileLink, #show) {
+     color: var(--google-blue-600);
+   }
++}
+ 
+-  .is-active #name {
+-    color: var(--cr-primary-text-color);
+-  }
++#name {
++  margin-inline-end: 12px;  /* Only really affects #tag. */
+ }
+ 
+ #tag {
+   color: #5a5a5a;
+   font-weight: 500;
+-  margin-inline-start: 12px;
+ }
+ 
+-#initiator-origin {
++#url {
++  color: inherit;
++  display: block;
++  margin-top: 6px;
++  min-height: 0;
++  overflow: hidden;
++  text-decoration: none;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+-  display: flex;
+-  flex-wrap: nowrap;
+-  margin-top: 6px;
++}
++
++.is-active #url {
++  color: var(--cr-secondary-text-color);
+ }
+ 
+ :host-context([dir=rtl]) #name {
+@@ -296,7 +275,6 @@ cr-button {
+ }
+ 
+ #progress {
+-  /* TODO(dbeam): border-radius on container and progress bar. */
+   --cr-progress-active-color: var(--google-blue-600);
+   --cr-progress-container-color: rgb(223, 222, 223);
+   width: auto;
+@@ -309,6 +287,15 @@ cr-button {
+   }
+ }
+ 
++#show {
++  display: inline-block;
++  margin: .7em 0;
++}
++
++.controls cr-button {
++  margin-inline-end: 8px;
++}
++
+ #controlledBy,
+ #controlledBy a {
+   color: var(--controlled-by-inactive-color);
+@@ -325,41 +312,32 @@ cr-button {
+ .more-options {
+   display: flex;
+   flex-direction: column;
+-  align-items: center;
+ }
+ 
+-#remove-old {
+-  --cr-icon-button-icon-size: 20px;
+-  --cr-icon-button-margin-end: 12px;
+-  --cr-icon-button-margin-start: 12px;
+-  margin-top: 12px;
++#quick-remove {
++  --cr-icon-button-fill-color: var(--google-grey-700);
++  --cr-icon-button-icon-size: 16px;
++  --cr-icon-button-margin-end: 8px;
++  margin-top: 8px;
+ }
+ 
+-#action-icon-buttons {
+-  display: flex;
+-  flex-direction: row;
+-  --cr-icon-button-icon-size: 20px;
+-  --cr-icon-button-margin-end: 0;
+-  --cr-icon-button-margin-start: 0;
+-  gap: 12px;
+-  margin-top: 12px;
+-  margin-inline-start: 12px;
+-  margin-inline-end: 12px;
++@media (prefers-color-scheme: dark) {
++  #quick-remove {
++    --cr-icon-button-fill-color: var(--google-grey-500);
++  }
+ }
+ 
+ #incognito {
+   -webkit-mask-image: url(images/incognito_marker_old.svg);
++  align-self: flex-end;
+   background-color: var(--cr-secondary-text-color);
+   height: 16px;
+   margin-block-end: 20px;
+   margin-block-start: auto;
++  margin-inline-end: 16px;
+   width: 16px;
+ }
+ 
+-#deepScan {
+-  margin-inline-end: 8px;
+-}
+-
+ :host-context([webui-rounded-icons]) {
+   #incognito {
+     -webkit-mask-image: url(images/incognito_marker.svg);
+diff --git a/chrome/browser/resources/downloads/item.html.ts b/chrome/browser/resources/downloads/item.html.ts
+index f06e438b4..5b1cac2ce 100644
+--- a/chrome/browser/resources/downloads/item.html.ts
++++ b/chrome/browser/resources/downloads/item.html.ts
+@@ -42,9 +42,9 @@ export function getHtml(this: DownloadsItemElement) {
+       </div>
+ 
+       <div role="gridcell">
+-        <div id="initiator-origin">
+-          ${this.computeInitiatorOriginText_()}
+-        </div>
++        <a id="url" target="_blank" href="${this.data?.url || ''}"
++            ?hidden="${!this.data?.url}" @click="${this.onUrlClick_}"
++            focus-row-control focus-type="url">${this.computeUrlText_()}</a>
+       </div>
+ 
+       <div class="description" role="gridcell"
+@@ -67,49 +67,89 @@ export function getHtml(this: DownloadsItemElement) {
+       ` : ''}
+ 
+       <div id="safe" class="controls" ?hidden="${this.isDangerous_}">
++        <span role="gridcell" ?hidden="${!this.computeHasShowInFolderLink_()}">
++          <a is="action-link" id="show" @click="${this.onShowClick_}"
++              focus-row-control focus-type="show">${
++      this.data?.showInFolderText || ''}</a>
++        </span>
++        <span role="gridcell" ?hidden="${!this.data?.retry}">
++          <cr-button class="action-button" @click="${this.onRetryClick_}"
++              focus-row-control focus-type="retry">
++            $i18n{controlRetry}
++          </cr-button>
++        </span>
++        <span role="gridcell" ?hidden="${!this.pauseOrResumeText_}">
++          <cr-button @click="${this.onPauseOrResumeClick_}"
++              focus-row-control focus-type="pauseOrResume">
++            ${this.pauseOrResumeText_}
++          </cr-button>
++        </span>
+         <span role="gridcell" ?hidden="${!this.showDeepScan_}">
+           <cr-button @click="${this.onDeepScanClick_}" id="deepScan"
+               class="action-button" focus-row-control focus-type="open">
+             ${this.computeDeepScanControlText_()}
+           </cr-button>
+         </span>
++        <span role="gridcell" ?hidden="${!this.showDeepScan_}">
++          <cr-button @click="${this.onBypassDeepScanClick_}"
++              focus-row-control focus-type="open">
++            ${this.computeSaveDangerousLabel_()}
++          </cr-button>
++        </span>
++        <span role="gridcell" ?hidden="${!this.showOpenAnyway_}">
++          <cr-button @click="${this.onOpenAnywayClick_}"
++              focus-row-control focus-type="open">
++            $i18n{controlOpenAnyway}
++          </cr-button>
++        </span>
++        <span role="gridcell" ?hidden="${!this.showCancel_}">
++          <cr-button @click="${this.onCancelClick_}"
++              focus-row-control focus-type="cancel">
++            $i18n{controlCancel}
++          </cr-button>
++        </span>
++      </div>
++      <div class="controls"
++          ?hidden="${!this.computeShowControlsForDangerous_()}">
++        <span role="gridcell">
++          <cr-button class="action-button"
++              @click="${this.onDiscardDangerousClick_}"
++              focus-row-control focus-type="discard">
++            $i18n{dangerDiscard}
++          </cr-button>
++        </span>
++        <span role="gridcell">
++          <cr-button @click="${this.onSaveDangerousClick_}"
++              focus-row-control focus-type="save">
++            ${this.computeSaveDangerousLabel_()}
++          </cr-button>
++        </span>
++      </div>
++      <div class="controls" ?hidden="${!this.isReviewable_}">
++        <span role="gridcell">
++          <cr-button class="action-button"
++              @click="${this.onDiscardDangerousClick_}"
++              focus-row-control focus-type="discard">
++            $i18n{dangerDiscard}
++          </cr-button>
++        </span>
++        <span role="gridcell">
++          <cr-button @click="${this.onReviewDangerousClick_}"
++              focus-row-control focus-type="save">
++            $i18n{dangerReview}
++          </cr-button>
++        </span>
+       </div>
+       <div id="controlledBy" ?hidden="${this.isDangerous_}"><!--
+         Text populated dynamically.
+       --></div>
+     </div>
+     <div role="gridcell" class="more-options">
+-      <!-- Menu and/or quick action(s). -->
+-      <div id="action-icon-buttons">
+-        <cr-icon-button id="copy-download-link"
+-            iron-icon="${this.webuiRoundedIconsEnabled_ ?
+-                'downloads:link' :
+-                'downloads:link-old'}"
+-            ?hidden="${!this.computeShowCopyDownloadLink_()}"
+-            title="$i18n{controlCopyDownloadLink}"
+-            aria-label="$i18n{controlCopyDownloadLink}"
+-            @click="${this.onCopyDownloadLinkClick_}" focus-row-control
+-            focus-type="copyDownloadLink">
+-        </cr-icon-button>
+-        <cr-icon-button id="more-actions" iron-icon="cr:more-vert"
+-            ?hidden="${!this.computeShowActionMenu_()}" class="dropdown-trigger"
+-            title="$i18n{moreActions}" @click="${this.onMoreActionsClick_}"
+-            aria-haspopup="menu" focus-row-control
+-            focus-type="actionMenuButton">
+-        </cr-icon-button>
+-        <cr-icon-button id="quick-show-in-folder" class="icon-folder-open"
+-            ?hidden="${!this.computeShowQuickShow_()}"
+-            title="${this.data?.showInFolderText || ''}"
+-            aria-label="${this.data?.showInFolderText || ''}"
+-            @click="${this.onShowClick_}" focus-row-control
+-            focus-type="quickShow">
+-        </cr-icon-button>
++      <div role="gridcell">
+         <cr-icon-button id="quick-remove" class="icon-clear"
+-            ?hidden="${!this.computeShowQuickRemove_()}"
+-            title="$i18n{controlDeleteFromHistory}"
+-            aria-label="$i18n{controlDeleteFromHistory}"
+-            @click="${this.onQuickRemoveClick_}" focus-row-control
+-            focus-type="quickRemove">
++            style="${this.computeRemoveStyle_()}" title="Remove from list"
++            aria-label="Remove from list" @click="${this.onRemoveClick_}"
++            focus-row-control focus-type="remove">
+         </cr-icon-button>
+       </div>
+       <cr-action-menu id="more-actions-menu"
+diff --git a/chrome/browser/resources/downloads/item.ts b/chrome/browser/resources/downloads/item.ts
+index 3b41624ed..cadd3754f 100644
+--- a/chrome/browser/resources/downloads/item.ts
++++ b/chrome/browser/resources/downloads/item.ts
+@@ -1049,6 +1049,7 @@ export class DownloadsItemElement extends DownloadsItemElementBase {
+   private updateUiForStateChange_() {
+     const removeFileUrlLinks = () => {
+       this.$.fileLink.removeAttribute('href');
++      this.shadowRoot.querySelector('#url')?.removeAttribute('href');
+     };
+ 
+     if (!this.data) {
+@@ -1174,6 +1175,10 @@ export class DownloadsItemElement extends DownloadsItemElementBase {
+     this.browserProxy_.handler.openFileRequiringGesture(this.dataId_());
+   }
+ 
++  protected computeUrlText_(): string {
++    return this.data?.url?.slice(0, 300) || '';
++  }
++
+   protected onUrlClick_() {
+     if (!this.data || !this.data.url) {
+       return;
+diff --git a/chrome/browser/resources/downloads/manager.css b/chrome/browser/resources/downloads/manager.css
+index 5d92f2782..9a7095ba4 100644
+--- a/chrome/browser/resources/downloads/manager.css
++++ b/chrome/browser/resources/downloads/manager.css
+@@ -22,12 +22,41 @@
+   z-index: 0;
+ }
+ 
++/* Classic (pre-2023 refresh) colors for everything on this page. */
++:host {
++  --cr-primary-text-color: var(--google-grey-900);
++  --cr-secondary-text-color: var(--google-grey-700);
++  --cr-link-color: var(--google-blue-700);
++  --cr-fallback-color-primary: var(--google-blue-600);
++  --cr-fallback-color-on-primary: white;
++  --cr-fallback-color-tonal-outline: var(--google-grey-300);
++}
++
+ @media (prefers-color-scheme: dark) {
+   :host {
++    --cr-primary-text-color: var(--google-grey-200);
++    --cr-secondary-text-color: var(--google-grey-500);
++    --cr-link-color: var(--google-blue-300);
++    --cr-fallback-color-primary: var(--google-blue-300);
++    --cr-fallback-color-on-primary: var(--google-grey-900);
++    --cr-fallback-color-tonal-outline: var(--google-grey-700);
+     color: var(--cr-secondary-text-color);
+   }
+ }
+ 
++cr-toast-manager {
++  --cr-fallback-color-inverse-surface: #323232;
++  --cr-fallback-color-inverse-on-surface: white;
++  --cr-fallback-color-inverse-primary: var(--google-blue-300);
++}
++
++@media (prefers-color-scheme: dark) {
++  cr-toast-manager {
++    --cr-fallback-color-inverse-surface: rgb(45, 46, 49);
++    --cr-fallback-color-inverse-on-surface: var(--google-grey-200);
++  }
++}
++
+ #toolbar {
+   z-index: 1;
+   --cr-toolbar-center-basis: 680px;
+@@ -40,7 +69,7 @@ downloads-item,
+ #downloadsList,
+ cr-toast-manager {
+   --downloads-card-margin: 24px;
+-  --downloads-card-width: clamp(550px, 80%, 680px);
++  --downloads-card-width: 680px;
+   --cr-toast-max-width: var(--downloads-card-width);
+ }
+ 
+diff --git a/chrome/browser/resources/downloads/toolbar.css b/chrome/browser/resources/downloads/toolbar.css
+index e8e328c23..9e6253ead 100644
+--- a/chrome/browser/resources/downloads/toolbar.css
++++ b/chrome/browser/resources/downloads/toolbar.css
+@@ -16,10 +16,37 @@
+ }
+ 
+ #toolbar {
++  --color-toolbar-search-field-background-hover: transparent;
++  --cr-toolbar-icon-container-size: 32px;
++  --cr-toolbar-icon-margin: 4px 6px;
++  --cr-toolbar-search-field-background: var(--google-grey-100);
++  --cr-toolbar-search-field-icon-color: var(--google-grey-700);
++  --cr-toolbar-search-field-term-margin: 0 2px;
++  background-color: white;
+   flex: 1;
+   min-width: 0;
+ }
+ 
+-#clearAll {
+-  white-space: nowrap;
++/* The field paints this color twice, giving 22% black in total. */
++@media (prefers-color-scheme: dark) {
++  #toolbar {
++    --cr-toolbar-search-field-background: rgba(0, 0, 0, .117);
++    --cr-toolbar-search-field-icon-color: var(--google-grey-500);
++    background-color: var(--google-grey-900-white-4-percent);
++  }
++}
++
++#toolbar::part(search-field) {
++  height: 40px;
++  outline: none;
++  padding: 0;
++}
++
++#toolbar::part(search-input) {
++  font-size: 13px;
++  font-weight: 400;
++}
++
++cr-icon-button {
++  margin: 4px;
+ }
+diff --git a/chrome/browser/resources/downloads/toolbar.html.ts b/chrome/browser/resources/downloads/toolbar.html.ts
+index 513e50bd8..e67eeec01 100644
+--- a/chrome/browser/resources/downloads/toolbar.html.ts
++++ b/chrome/browser/resources/downloads/toolbar.html.ts
+@@ -12,9 +12,18 @@ export function getHtml(this: DownloadsToolbarElement) {
+     search-prompt="$i18n{search}" clear-label="$i18n{clearSearch}"
+     .spinnerActive="${this.spinnerActive}"
+     @search-changed="${this.onSearchChanged_}">
+-  <cr-button id="clearAll" @click="${this.onClearAllClick_}">
+-    $i18n{clearAll}
+-  </cr-button>
++  <cr-icon-button id="moreActions" iron-icon="cr:more-vert"
++      title="$i18n{moreActions}" @click="${this.onMoreActionsClick_}"
++      aria-haspopup="menu"></cr-icon-button>
+ </cr-toolbar>
++<cr-action-menu id="moreActionsMenu"
++    role-description="$i18n{actionMenuDescription}">
++  <button id="clearAll" class="dropdown-item" @click="${this.onClearAllClick_}">
++    $i18n{clearAll}
++  </button>
++  <button class="dropdown-item" @click="${this.onOpenDownloadsFolderClick_}">
++    $i18n{openDownloadsFolder}
++  </button>
++</cr-action-menu>
+ <!--_html_template_end_-->`;
+ }
+diff --git a/chrome/browser/resources/downloads/toolbar.ts b/chrome/browser/resources/downloads/toolbar.ts
+index 8085b3dcc..4d0d75dc0 100644
+--- a/chrome/browser/resources/downloads/toolbar.ts
++++ b/chrome/browser/resources/downloads/toolbar.ts
+@@ -2,13 +2,15 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
+-import 'chrome://resources/cr_elements/cr_button/cr_button.js';
++import 'chrome://resources/cr_elements/cr_action_menu/cr_action_menu.js';
++import 'chrome://resources/cr_elements/cr_icon_button/cr_icon_button.js';
+ import 'chrome://resources/cr_elements/cr_toolbar/cr_toolbar.js';
+ import 'chrome://resources/cr_elements/icons.html.js';
+ import 'chrome://resources/cr_elements/cr_shared_vars.css.js';
+ import 'chrome://resources/js/util.js';
+ import '/strings.m.js';
+ 
++import type {CrActionMenuElement} from 'chrome://resources/cr_elements/cr_action_menu/cr_action_menu.js';
+ import {getToastManager} from 'chrome://resources/cr_elements/cr_toast/cr_toast_manager.js';
+ import type {CrToolbarElement} from 'chrome://resources/cr_elements/cr_toolbar/cr_toolbar.js';
+ import {assert} from 'chrome://resources/js/assert.js';
+@@ -26,6 +28,8 @@ import {getHtml} from './toolbar.html.js';
+ export interface DownloadsToolbarElement {
+   $: {
+     clearAll: HTMLElement,
++    moreActions: HTMLElement,
++    moreActionsMenu: CrActionMenuElement,
+     toolbar: CrToolbarElement,
+   };
+ }
+@@ -95,11 +99,21 @@ export class DownloadsToolbarElement extends CrLitElement {
+     getToastManager().show(
+         loadTimeData.getString('toastClearedAll'),
+         /* hideSlotted= */ !canUndo);
++    this.$.moreActionsMenu.close();
+     // Stop propagating a click to the document to remove toast.
+     e.stopPropagation();
+     e.preventDefault();
+   }
+ 
++  protected onMoreActionsClick_() {
++    this.$.moreActionsMenu.showAt(this.$.moreActions);
++  }
++
++  protected onOpenDownloadsFolderClick_() {
++    this.browserProxy_.handler.openDownloadsFolderRequiringGesture();
++    this.$.moreActionsMenu.close();
++  }
++
+   protected onSearchChanged_(event: CustomEvent<string>) {
+     const searchService = SearchService.getInstance();
+     if (searchService.search(event.detail)) {
+diff --git a/chrome/browser/ui/color/chrome_color_mixer.cc b/chrome/browser/ui/color/chrome_color_mixer.cc
+index d53f8a4e3..ecb18331b 100644
+--- a/chrome/browser/ui/color/chrome_color_mixer.cc
++++ b/chrome/browser/ui/color/chrome_color_mixer.cc
+@@ -427,9 +427,13 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
+   mixer[kColorDownloadItemIconWarning] = {ui::kColorSecondaryForeground};
+   mixer[kColorDownloadItemTextDangerous] = {ui::kColorAlertHighSeverity};
+   mixer[kColorDownloadItemTextWarning] = {ui::kColorSecondaryForeground};
+-  mixer[kColorDownloadToolbarButtonActive] =
+-      ui::PickGoogleColor(ui::kColorThrobber, kColorToolbar,
+-                          color_utils::kMinimumVisibleContrastRatio);
++  // Classic UI: the download button uses the standard Google blues, not the
++  // Windows accent color.
++  const bool classic_dark =
++      key.color_mode == ui::ColorProviderKey::ColorMode::kDark;
++  mixer[kColorDownloadToolbarButtonActive] = ui::PickGoogleColor(
++      classic_dark ? gfx::kGoogleBlue300 : gfx::kGoogleBlue600, kColorToolbar,
++      color_utils::kMinimumVisibleContrastRatio);
+   mixer[kColorDownloadToolbarButtonAnimationBackground] =
+       ui::AlphaBlend(kColorDownloadToolbarButtonAnimationForeground,
+                      kColorToolbar, kToolbarInkDropHighlightVisibleAlpha);
+@@ -438,6 +442,11 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
+   mixer[kColorDownloadToolbarButtonInactive] = {kColorToolbarButtonIcon};
+   mixer[kColorDownloadToolbarButtonRingBackground] = {
+       SkColorSetA(kColorDownloadToolbarButtonInactive, 0x33)};
++  if (classic_dark) {
++    // The unfilled part of the ring as it looked before the 2023 refresh.
++    mixer[kColorDownloadToolbarButtonRingBackground] = {
++        SkColorSetRGB(0x2A, 0x2B, 0x46)};
++  }
+   mixer[kColorExtensionDialogBackground] = {SK_ColorWHITE};
+   mixer[kColorExtensionIconBadgeBackgroundDefault] =
+       PickGoogleColor(ui::kColorAccent, kColorToolbar,
+diff --git a/chrome/browser/ui/toolbar/app_menu_model.cc b/chrome/browser/ui/toolbar/app_menu_model.cc
+index 23fca512e..515ab1f21 100644
+--- a/chrome/browser/ui/toolbar/app_menu_model.cc
++++ b/chrome/browser/ui/toolbar/app_menu_model.cc
+@@ -2046,20 +2046,25 @@ void AppMenuModel::Build() {
+   AddSeparator(ui::NORMAL_SEPARATOR);
+ 
+ #if !BUILDFLAG(IS_CHROMEOS)
+-  sub_menus_.push_back(std::make_unique<ProfileSubMenuModel>(
+-      this, browser()->GetProfile(),
+-      BrowserWindow::FromBrowser(browser())->GetColorProvider()));
+-  auto* const profile_submenu_model =
+-      static_cast<ProfileSubMenuModel*>(sub_menus_.back().get());
+-  AddSubMenu(kProfileMenuPlaceholder, profile_submenu_model->profile_name(),
+-             profile_submenu_model);
+-  SetIconForCommandId(kProfileMenuPlaceholder,
+-                      profile_submenu_model->avatar_image_model());
+-  SetElementIdentifierAt(GetIndexOfCommandId(kProfileMenuPlaceholder).value(),
+-                         kProfileMenuItem);
+-  SetAccessibleNameAt(GetIndexOfCommandId(kProfileMenuPlaceholder).value(),
+-                      profile_submenu_model->accessible_name());
+-  AddSeparator(ui::SPACING_SEPARATOR);
++  // Classic UI: no profile row in the main menu; the toolbar avatar button
++  // opens the profile menu.
++  constexpr bool kClassicShowProfileRow = false;
++  if (kClassicShowProfileRow) {
++    sub_menus_.push_back(std::make_unique<ProfileSubMenuModel>(
++        this, browser()->GetProfile(),
++        BrowserWindow::FromBrowser(browser())->GetColorProvider()));
++    auto* const profile_submenu_model =
++        static_cast<ProfileSubMenuModel*>(sub_menus_.back().get());
++    AddSubMenu(kProfileMenuPlaceholder, profile_submenu_model->profile_name(),
++               profile_submenu_model);
++    SetIconForCommandId(kProfileMenuPlaceholder,
++                        profile_submenu_model->avatar_image_model());
++    SetElementIdentifierAt(GetIndexOfCommandId(kProfileMenuPlaceholder).value(),
++                           kProfileMenuItem);
++    SetAccessibleNameAt(GetIndexOfCommandId(kProfileMenuPlaceholder).value(),
++                        profile_submenu_model->accessible_name());
++    AddSeparator(ui::SPACING_SEPARATOR);
++  }
+ #endif
+ 
+   if (!browser_->GetProfile()->IsGuestSession()) {
+diff --git a/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc b/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
+index 288a74780..e5cb8d358 100644
+--- a/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
++++ b/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
+@@ -92,7 +92,7 @@ gfx::Image GetDefaultIconImage(const ui::ColorProvider* color_provider) {
+ }
+ 
+ constexpr int kDownloadButtonHeight = 24;
+-constexpr int kDownloadSubpageIconMargin = 2;
++constexpr int kDownloadSubpageIconMargin = 8;
+ // Padding between elements in the row (except icon and label).
+ constexpr gfx::Insets kRowInterElementPadding = gfx::Insets::TLBR(0, 8, 0, 0);
+ constexpr int kProgressBarHeight = 3;
+@@ -418,7 +418,6 @@ DownloadBubbleRowView::DownloadBubbleRowView(
+   primary_label_->SetCanProcessEventsWithinSubtree(false);
+   primary_label_->SetMultiLine(true);
+   primary_label_->SetAllowCharacterBreak(true);
+-  primary_label_->SetTextStyle(views::style::STYLE_BODY_3_MEDIUM);
+ 
+   main_button_holder_ = AddChildView(std::make_unique<views::FlexLayoutView>());
+   AddMainPageButton(DownloadCommands::CANCEL,
+@@ -469,10 +468,6 @@ DownloadBubbleRowView::DownloadBubbleRowView(
+       views::kMarginsKey,
+       gfx::Insets(kDownloadSubpageIconMargin) + kRowInterElementPadding);
+   subpage_icon_->SetVisible(false);
+-  subpage_icon_->SetImage(ui::ImageModel::FromVectorIcon(
+-      features::IsRoundedIconsEnabled() ? kChevronRightIcon
+-                                        : kChevronRightChromeRefreshOldIcon,
+-      ui::kColorIcon, GetLayoutConstant(LayoutConstant::kDownloadIconSize)));
+ 
+   // The content of the label will be populated in the `UpdateRow` function.
+   secondary_label_ = AddChildView(std::make_unique<views::Label>(
+@@ -484,7 +479,6 @@ DownloadBubbleRowView::DownloadBubbleRowView(
+   secondary_label_->SetCanProcessEventsWithinSubtree(false);
+   secondary_label_->SetMultiLine(true);
+   secondary_label_->SetAllowCharacterBreak(true);
+-  secondary_label_->SetTextStyle(views::style::STYLE_BODY_5);
+ 
+   // TODO(crbug.com/40875578): Remove the progress bar holder view here.
+   // Currently the animation does not show up on deep scanning without
+diff --git a/chrome/browser/ui/views/download/bubble/download_bubble_security_view.cc b/chrome/browser/ui/views/download/bubble/download_bubble_security_view.cc
+index b582695f4..bdd974680 100644
+--- a/chrome/browser/ui/views/download/bubble/download_bubble_security_view.cc
++++ b/chrome/browser/ui/views/download/bubble/download_bubble_security_view.cc
+@@ -222,7 +222,6 @@ void DownloadBubbleSecurityView::AddHeader() {
+   title_->SetProperty(views::kMarginsKey,
+                       gfx::Insets::VH(0, icon_label_spacing));
+   title_->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+-  title_->SetDefaultTextStyle(views::style::STYLE_HEADLINE_4);
+ 
+   auto* close_button =
+       header->AddChildView(views::CreateVectorImageButtonWithNativeTheme(
+@@ -230,7 +229,7 @@ void DownloadBubbleSecurityView::AddHeader() {
+                               base::Unretained(this)),
+           features::IsRoundedIconsEnabled()
+               ? vector_icons::kCloseIcon
+-              : vector_icons::kCloseChromeRefreshOldIcon,
++              : vector_icons::kCloseRoundedOldIcon,
+           GetLayoutConstant(LayoutConstant::kDownloadIconSize)));
+   close_button->SetTooltipText(l10n_util::GetStringUTF16(IDS_APP_CLOSE));
+   InstallCircleHighlightPathGenerator(close_button);
+diff --git a/chrome/browser/ui/views/download/bubble/download_dialog_view.cc b/chrome/browser/ui/views/download/bubble/download_dialog_view.cc
+index 1ce2bbbe2..e9ceccaab 100644
+--- a/chrome/browser/ui/views/download/bubble/download_dialog_view.cc
++++ b/chrome/browser/ui/views/download/bubble/download_dialog_view.cc
+@@ -62,12 +62,13 @@ class ShowAllDownloadsButton : public RichHoverButton {
+       : RichHoverButton(
+             std::move(show_all_downloads_callback),
+             /*icon=*/ui::ImageModel(),
+-            l10n_util::GetStringUTF16(IDS_DOWNLOAD_BUBBLE_FOOTER_LABEL),
++            // Classic UI: the wording from before the 2023 refresh.
++            u"Show all downloads",
+             /*subtitle_text=*/std::u16string(),
+             ui::ImageModel::FromVectorIcon(
+                 features::IsRoundedIconsEnabled()
+                     ? vector_icons::kOpenInNewFlippableIcon
+-                    : vector_icons::kLaunchChromeRefreshOldIcon,
++                    : vector_icons::kLaunchOldIcon,
+                 kColorDownloadBubbleShowAllDownloadsIcon,
+                 GetLayoutConstant(LayoutConstant::kDownloadIconSize))) {
+     // Override the table layout from RichHoverButton, in order to control the
+@@ -139,7 +140,8 @@ void DownloadDialogView::AddHeader() {
+   header->SetBorder(views::CreateEmptyBorder(GetLayoutInsets(DOWNLOAD_ROW)));
+ 
+   auto* title = header->AddChildView(std::make_unique<views::Label>(
+-      l10n_util::GetStringUTF16(IDS_DOWNLOAD_BUBBLE_HEADER_LABEL),
++      // Classic UI: the wording from before the 2023 refresh.
++      u"Recent Downloads",
+       views::style::CONTEXT_DIALOG_TITLE, views::style::STYLE_PRIMARY));
+   title->SetProperty(
+       views::kFlexBehaviorKey,
+@@ -147,7 +149,6 @@ void DownloadDialogView::AddHeader() {
+                                views::MaximumFlexSizeRule::kUnbounded,
+                                /*adjust_height_for_width=*/true));
+   title->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+-  title->SetTextStyle(views::style::STYLE_HEADLINE_4);
+ 
+   close_button_ =
+       header->AddChildView(views::CreateVectorImageButtonWithNativeTheme(
+@@ -155,7 +156,7 @@ void DownloadDialogView::AddHeader() {
+                               base::Unretained(this)),
+           features::IsRoundedIconsEnabled()
+               ? vector_icons::kCloseIcon
+-              : vector_icons::kCloseChromeRefreshOldIcon,
++              : vector_icons::kCloseRoundedOldIcon,
+           GetLayoutConstant(LayoutConstant::kDownloadIconSize)));
+   InstallCircleHighlightPathGenerator(close_button_);
+   close_button_->SetTooltipText(l10n_util::GetStringUTF16(IDS_APP_CLOSE));
+diff --git a/ui/color/material_ui_color_mixer.cc b/ui/color/material_ui_color_mixer.cc
+index 76c7fbd6d..6a20d8f01 100644
+--- a/ui/color/material_ui_color_mixer.cc
++++ b/ui/color/material_ui_color_mixer.cc
+@@ -123,7 +123,7 @@ void AddMaterialUiColorMixer(ColorProvider* provider,
+   mixer[kColorToggleButtonPressed] = {kColorSysStatePressed};
+   mixer[kColorToggleButtonThumbOffDisabled] = {kColorSysStateDisabled};
+   mixer[kColorToggleButtonThumbOnDisabled] = {kColorSysSurface};
+-  mixer[kColorToggleButtonThumbOnHover] = {kColorSysPrimaryContainer};
++  mixer[kColorToggleButtonThumbOnHover] = {kColorToggleButtonThumbOn};
+   mixer[kColorToggleButtonTrackOffDisabled] = {kColorSysSurfaceVariant};
+   mixer[kColorToggleButtonTrackOnDisabled] = {kColorSysStateDisabledContainer};
+   mixer[kColorToolbarSearchFieldBackground] = {kColorSysBaseContainerElevated};
+diff --git a/ui/color/ui_color_mixer.cc b/ui/color/ui_color_mixer.cc
+index 065340740..9b657f07b 100644
+--- a/ui/color/ui_color_mixer.cc
++++ b/ui/color/ui_color_mixer.cc
+@@ -258,19 +258,18 @@ void AddUiColorMixer(ColorProvider* provider, const ColorProviderKey& key) {
+   mixer[kColorThrobberPreconnect] = {kColorSubtleAccent};
+   mixer[kColorToggleButtonShadow] = {kColorMidground};
+   mixer[kColorToggleButtonThumbOff] = {kColorSecondaryForeground};
+-  mixer[kColorToggleButtonThumbOn] =
+-      PickGoogleColor(kColorAccent, kColorDialogBackground,
+-                      color_utils::kMinimumVisibleContrastRatio);
++  // Classic UI: the enabled toggle uses the pre-2023 blues, a solid knob on a
++  // half transparent track.
++  mixer[kColorToggleButtonThumbOn] = {dark_mode ? gfx::kGoogleBlue300
++                                                : gfx::kGoogleBlue600};
+   if (dark_mode) {
+     mixer[kColorToggleButtonThumbOff] +=
+         AlphaBlend(kColorPrimaryForeground, FromTransformInput(), 0x0D);
+-    mixer[kColorToggleButtonThumbOn] +=
+-        AlphaBlend(kColorPrimaryForeground, FromTransformInput(), 0x0D);
+   }
+   mixer[kColorToggleButtonTrackOff] =
+       dark_mode ? ColorTransform(gfx::kGoogleGrey700) : kColorMidground;
+   mixer[kColorToggleButtonTrackOn] =
+-      PickGoogleColor(kColorAccent, kColorToggleButtonThumbOn, 2.13f);
++      SetAlpha(kColorToggleButtonThumbOn, 0x80);
+   mixer[kColorTooltipBackground] = GetResultingPaintColor(
+       SetAlpha(kColorPrimaryBackground, 0xCC), {kColorWindowBackground});
+   mixer[kColorTooltipForeground] = GetResultingPaintColor(
+diff --git a/ui/views/controls/menu/menu_item_view.cc b/ui/views/controls/menu/menu_item_view.cc
+index 2d366c27b..1f750d27d 100644
+--- a/ui/views/controls/menu/menu_item_view.cc
++++ b/ui/views/controls/menu/menu_item_view.cc
+@@ -1896,11 +1896,10 @@ void MenuItemView::UpdateSelectionBasedState(bool paint_as_selected) {
+                                    ? *submenu_arrow_color_id_
+                                    : ui::kColorMenuIconDisabled)
+             : ui::ColorVariant(colors.icon_color);
++    // Classic UI: the filled triangle from before the 2023 refresh.
+     submenu_arrow_image_view_->SetImage(ui::ImageModel::FromVectorIcon(
+-        features::IsRoundedIconsEnabled()
+-            ? vector_icons::kKeyboardArrowRightFlippableIcon
+-            : vector_icons::kSubmenuArrowChromeRefreshOldIcon,
+-        arrow_color));
++        vector_icons::kSubmenuArrowOldIcon, arrow_color,
++        MenuConfig::instance().arrow_size));
+   }
+   MenuDelegate* delegate = GetDelegate();
+   if (type_ == Type::kCheckbox && delegate &&
