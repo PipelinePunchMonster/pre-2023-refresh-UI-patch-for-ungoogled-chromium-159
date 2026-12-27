@@ -1,0 +1,839 @@
+diff --git a/chrome/app/vector_icons/BUILD.gn b/chrome/app/vector_icons/BUILD.gn
+index edbe5e5b..2e8b22e8 100644
+--- a/chrome/app/vector_icons/BUILD.gn
++++ b/chrome/app/vector_icons/BUILD.gn
+@@ -228,6 +228,7 @@ aggregate_vector_icons("chrome_vector_icons") {
+     "navigate_stop_chrome_refresh_old.icon",
+     "navigate_stop_touch_old.icon",
+     "new_tab_in_group_refresh_old.icon",
++    "tab_strip_new_tab_classic.icon",
+     "new_tab_refresh_old.icon",
+     "new_window.icon",
+     "new_window_old.icon",
+diff --git a/chrome/app/vector_icons/bookmarkbar_overflow_refresh_old.icon b/chrome/app/vector_icons/bookmarkbar_overflow_refresh_old.icon
+index ec39db79..b243ee73 100644
+--- a/chrome/app/vector_icons/bookmarkbar_overflow_refresh_old.icon
++++ b/chrome/app/vector_icons/bookmarkbar_overflow_refresh_old.icon
+@@ -20,18 +20,25 @@ R_LINE_TO, -1.4, -1.4,
+ CLOSE
+ 
+ CANVAS_DIMENSIONS, 16,
+-FILL_RULE_NONZERO,
+-MOVE_TO, 6.2, 8,
+-LINE_TO, 3.05, 4.85,
+-R_LINE_TO, 0.98, -0.98,
+-LINE_TO, 8.15, 8,
+-R_LINE_TO, -4.12, 4.13,
+-R_LINE_TO, -0.98, -0.98,
++MOVE_TO, 5.41, 5.23,
++CUBIC_TO, 5.09, 4.92, 4.57, 4.92, 4.24, 5.23,
++CUBIC_TO, 3.92, 5.54, 3.92, 6.03, 4.24, 6.34,
++LINE_TO, 6, 8,
++LINE_TO, 4.24, 9.66,
++CUBIC_TO, 3.92, 9.97, 3.92, 10.46, 4.24, 10.77,
++CUBIC_TO, 4.57, 11.08, 5.09, 11.08, 5.41, 10.77,
++LINE_TO, 7.76, 8.55,
++CUBIC_TO, 8.08, 8.25, 8.08, 7.75, 7.76, 7.45,
++LINE_TO, 5.41, 5.23,
+ CLOSE,
+-MOVE_TO, 11, 8,
+-LINE_TO, 7.85, 4.85,
+-R_LINE_TO, 0.98, -0.98,
+-LINE_TO, 12.95, 8,
+-R_LINE_TO, -4.13, 4.13,
+-R_LINE_TO, -0.98, -0.98,
++MOVE_TO, 9.41, 5.23,
++CUBIC_TO, 9.09, 4.92, 8.57, 4.92, 8.24, 5.23,
++CUBIC_TO, 7.92, 5.54, 7.92, 6.03, 8.24, 6.34,
++LINE_TO, 10, 8,
++LINE_TO, 8.24, 9.66,
++CUBIC_TO, 7.92, 9.97, 7.92, 10.46, 8.24, 10.77,
++CUBIC_TO, 8.57, 11.08, 9.09, 11.08, 9.41, 10.77,
++LINE_TO, 11.76, 8.55,
++CUBIC_TO, 12.08, 8.25, 12.08, 7.75, 11.76, 7.45,
++LINE_TO, 9.41, 5.23,
+ CLOSE
+diff --git a/chrome/app/vector_icons/media_toolbar_button_chrome_refresh_old.icon b/chrome/app/vector_icons/media_toolbar_button_chrome_refresh_old.icon
+index 3296a4f7..84a2b3f8 100644
+--- a/chrome/app/vector_icons/media_toolbar_button_chrome_refresh_old.icon
++++ b/chrome/app/vector_icons/media_toolbar_button_chrome_refresh_old.icon
+@@ -2,34 +2,40 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
+-CANVAS_DIMENSIONS, 20,
+-FILL_RULE_NONZERO,
+-MOVE_TO, 13, 15,
+-R_ARC_TO, 2.4, 2.4, 0, 0, 1, -1.77, -0.73,
+-R_ARC_TO, 2.4, 2.4, 0, 0, 1, -0.73, -1.77,
+-R_CUBIC_TO, 0, -0.69, 0.24, -1.28, 0.73, -1.77,
+-ARC_TO, 2.4, 2.4, 0, 0, 1, 13, 10,
+-R_ARC_TO, 2.46, 2.46, 0, 0, 1, 1, 0.21,
+-V_LINE_TO, 4,
+-R_H_LINE_TO, 4,
+-R_V_LINE_TO, 1.5,
+-R_H_LINE_TO, -2.5,
+-R_V_LINE_TO, 7,
+-R_CUBIC_TO, 0, 0.7, -0.24, 1.29, -0.73, 1.77,
+-ARC_TO, 2.4, 2.4, 0, 0, 1, 13, 15,
++CANVAS_DIMENSIONS, 16,
++MOVE_TO, 15.25f, 2,
++R_CUBIC_TO, 0.41f, 0, 0.75f, 0.34f, 0.75f, 0.75f,
++R_CUBIC_TO, 0, 0.41f, -0.34f, 0.75f, -0.75f, 0.75f,
++H_LINE_TO, 13.5f,
++R_LINE_TO, 0, 7.98f,
++CUBIC_TO, 13.47f, 12.99f, 12.38f, 14, 11, 14,
++R_CUBIC_TO, -1.38f, 0, -2.5f, -1.12f, -2.5f, -2.5f,
++CUBIC_TO, 8.5f, 10.12f, 9.62f, 9, 11, 9,
++R_CUBIC_TO, 0.36f, 0, 0.69f, 0.07f, 1, 0.21f,
++LINE_TO, 12, 2.75f,
++R_CUBIC_TO, 0, -0.41f, 0.34f, -0.75f, 0.75f, -0.75f,
++R_H_LINE_TO, 2.5f,
+ CLOSE,
+-MOVE_TO, 3, 11.5,
+-V_LINE_TO, 10,
+-R_H_LINE_TO, 6,
+-R_V_LINE_TO, 1.5,
++MOVE_TO, 6.89f, 10,
++CUBIC_TO, 6.64f, 10.45f, 6.5f, 10.96f, 6.5f, 11.5f,
++H_LINE_TO, 0.75f,
++CUBIC_TO, 0.34f, 11.5f, 0, 11.16f, 0, 10.75f,
++CUBIC_TO_SHORTHAND, 0.34f, 10, 0.75f, 10,
++R_LINE_TO, 6.14f, 0,
+ CLOSE,
+-R_MOVE_TO, 0, -3,
+-V_LINE_TO, 7,
+-R_H_LINE_TO, 9,
+-R_V_LINE_TO, 1.5,
++MOVE_TO, 9.25f, 6,
++R_CUBIC_TO, 0.41f, 0, 0.75f, 0.34f, 0.75f, 0.75f,
++R_CUBIC_TO, 0, 0.41f, -0.34f, 0.75f, -0.75f, 0.75f,
++H_LINE_TO, 0.75f,
++CUBIC_TO, 0.34f, 7.5f, 0, 7.16f, 0, 6.75f,
++CUBIC_TO_SHORTHAND, 0.34f, 6, 0.75f, 6,
++R_H_LINE_TO, 8.5f,
+ CLOSE,
+-R_MOVE_TO, 0, -3,
+-V_LINE_TO, 4,
+-R_H_LINE_TO, 9,
+-R_V_LINE_TO, 1.5,
++R_MOVE_TO, 0, -4,
++R_CUBIC_TO, 0.41f, 0, 0.75f, 0.34f, 0.75f, 0.75f,
++R_CUBIC_TO, 0, 0.41f, -0.34f, 0.75f, -0.75f, 0.75f,
++H_LINE_TO, 0.75f,
++CUBIC_TO, 0.34f, 3.5f, 0, 3.16f, 0, 2.75f,
++CUBIC_TO_SHORTHAND, 0.34f, 2, 0.75f, 2,
++R_H_LINE_TO, 8.5f,
+ CLOSE
+diff --git a/chrome/app/vector_icons/tab_strip_new_tab_classic.icon b/chrome/app/vector_icons/tab_strip_new_tab_classic.icon
+new file mode 100644
+index 00000000..63f3a2ff
+--- /dev/null
++++ b/chrome/app/vector_icons/tab_strip_new_tab_classic.icon
+@@ -0,0 +1,19 @@
++// Copyright 2023 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++// The new tab "+" from before the 2023 refresh: 12px, 2px strokes, round caps.
++CANVAS_DIMENSIONS, 16,
++MOVE_TO, 7, 3,
++R_ARC_TO, 1, 1, 0, 0, 1, 2, 0,
++V_LINE_TO, 7,
++H_LINE_TO, 13,
++R_ARC_TO, 1, 1, 0, 0, 1, 0, 2,
++H_LINE_TO, 9,
++V_LINE_TO, 13,
++R_ARC_TO, 1, 1, 0, 0, 1, -2, 0,
++V_LINE_TO, 9,
++H_LINE_TO, 3,
++R_ARC_TO, 1, 1, 0, 0, 1, 0, -2,
++H_LINE_TO, 7,
++CLOSE
+diff --git a/chrome/browser/ui/layout_constants.cc b/chrome/browser/ui/layout_constants.cc
+index 3038656d..230e63fb 100644
+--- a/chrome/browser/ui/layout_constants.cc
++++ b/chrome/browser/ui/layout_constants.cc
+@@ -70,9 +70,9 @@ int GetLayoutConstant(LayoutConstant constant) {
+     case LayoutConstant::kLocationBarPageInfoIconDangerousTrailingPadding:
+       return 10;
+     case LayoutConstant::kLocationBarLeadingDecorationEdgePadding:
+-      return 5;
++      return 6;
+     case LayoutConstant::kLocationBarLeadingDecorationInnerPadding:
+-      return 8;
++      return 5;
+     case LayoutConstant::kLocationBarInputIconIndent:
+       return 7;
+     case LayoutConstant::kLocationBarInputTextIndent:
+diff --git a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
+index 515e31ba..eaf255df 100644
+--- a/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
++++ b/chrome/browser/ui/views/bookmarks/bookmark_bar_view.cc
+@@ -742,8 +742,12 @@ void BookmarkBarView::Layout(PassKey) {
+                                      ? all_bookmarks_button_->GetPreferredSize()
+                                      : gfx::Size();
+   gfx::Size overflow_pref = overflow_button_->GetPreferredSize();
++  // Classic UI: a hidden separator takes only a small gap, so ">>" sits at the
++  // right edge.
+   gfx::Size bookmarks_separator_pref =
+-      bookmarks_separator_view_->GetPreferredSize();
++      bookmarks_separator_view_->GetVisible()
++          ? bookmarks_separator_view_->GetPreferredSize()
++          : gfx::Size(4, 0);
+   gfx::Size apps_page_shortcut_pref =
+       apps_page_shortcut_->GetVisible()
+           ? apps_page_shortcut_->GetPreferredSize()
+diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
+index 6c94225d..9f6b2023 100644
+--- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
++++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
+@@ -192,7 +192,8 @@ int ExtensionsToolbarButton::GetIconSize() const {
+     return kDefaultTouchableIconSize;
+   }
+ 
+-  return kDefaultIconSizeChromeRefresh;
++  // Classic UI: same icon size as the other toolbar buttons.
++  return GetLayoutConstant(LayoutConstant::kToolbarButtonIconSize);
+ }
+ 
+ void ExtensionsToolbarButton::UpdateCachedTooltipText(
+diff --git a/chrome/browser/ui/views/frame/BUILD.gn b/chrome/browser/ui/views/frame/BUILD.gn
+index 70eb3d5a..3d31e503 100644
+--- a/chrome/browser/ui/views/frame/BUILD.gn
++++ b/chrome/browser/ui/views/frame/BUILD.gn
+@@ -491,6 +491,7 @@ source_set("horizontal_tab_strip_region_view") {
+   deps = [
+     ":browser_view_header",
+     ":safe_invoke",
++    "//chrome/app/vector_icons",
+     "//chrome/app:generated_resources",
+     "//chrome/browser/glic",
+     "//chrome/browser/ui:browser_actions",
+diff --git a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
+index 11dc95a0..c1af2191 100644
+--- a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
++++ b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h"
+ 
++#include "chrome/app/vector_icons/vector_icons.h"
++
+ #include "base/command_line.h"
+ #include "base/feature_list.h"
+ #include "base/functional/bind.h"
+@@ -230,7 +232,7 @@ HorizontalTabStripRegionViewOld::HorizontalTabStripRegionViewOld(
+                                 base::Unretained(tab_strip_)),
+             features::IsRoundedIconsEnabled()
+                 ? vector_icons::kAddWeight500CustomIcon
+-                : vector_icons::kAddOldIcon,
++                : kTabStripNewTabClassicIcon,
+             Edge::kNone, Edge::kNone, browser);
+ 
+     new_tab_button_ = AddChildView(std::move(tab_strip_control_button));
+diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+index a6921243..79c84f96 100644
+--- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
++++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+@@ -2520,7 +2520,8 @@ void LocationBarView::OnLocationIconDragged(const ui::MouseEvent& event) {
+ 
+ SkColor LocationBarView::GetSecurityChipColor(
+     security_state::SecurityLevel security_level) const {
+-  ui::ColorId id = kColorOmniboxText;
++  // Classic UI: the lock icon is dimmed.
++  ui::ColorId id = kColorOmniboxTextDimmed;
+   if (security_level == security_state::DANGEROUS) {
+     id = kColorOmniboxSecurityChipDangerous;
+   }
+diff --git a/chrome/browser/ui/views/location_bar/location_icon_view.cc b/chrome/browser/ui/views/location_bar/location_icon_view.cc
+index 035e8b5c..09f23f6b 100644
+--- a/chrome/browser/ui/views/location_bar/location_icon_view.cc
++++ b/chrome/browser/ui/views/location_bar/location_icon_view.cc
+@@ -344,7 +344,13 @@ void LocationIconView::UpdateBackground() {
+           is_text_dangerous ? kColorOmniboxSecurityChipDangerousBackground
+                             : kColorOmniboxIconBackground);
+ 
+-  SetBackgroundColor(GetColorProvider()->GetColor(id));
++  // Classic UI: no circle behind the icon until it is hovered or pressed.
++  if (!is_text_dangerous &&
++      !delegate_->GetLocationIconBackgroundColorOverride()) {
++    SetBackgroundColor(SK_ColorTRANSPARENT);
++  } else {
++    SetBackgroundColor(GetColorProvider()->GetColor(id));
++  }
+ 
+   if (is_text_dangerous) {
+     ConfigureInkDropForRefresh2023(this, kColorOmniboxSecurityChipInkDropHover,
+diff --git a/chrome/browser/ui/views/profiles/avatar_toolbar_button.cc b/chrome/browser/ui/views/profiles/avatar_toolbar_button.cc
+index e7935778..660a027c 100644
+--- a/chrome/browser/ui/views/profiles/avatar_toolbar_button.cc
++++ b/chrome/browser/ui/views/profiles/avatar_toolbar_button.cc
+@@ -27,6 +27,7 @@
+ #include "third_party/skia/include/core/SkColor.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+ #include "ui/base/models/image_model_utils.h"
++#include "ui/base/pointer/touch_ui_controller.h"
+ #include "ui/color/color_provider.h"
+ #include "ui/color/color_provider_key.h"
+ #include "ui/compositor/layer.h"
+@@ -179,6 +180,14 @@ void AvatarToolbarButton::OnBoundsChanged(const gfx::Rect& previous_bounds) {
+   UpdateLayoutInsets();
+ }
+ 
++int AvatarToolbarButton::GetIconSize() const {
++  // Classic UI: a 22px avatar.
++  constexpr int kClassicAvatarIconSize = 22;
++  return ui::TouchUiController::Get()->touch_ui()
++             ? ToolbarButton::GetIconSize()
++             : kClassicAvatarIconSize;
++}
++
+ void AvatarToolbarButton::Layout(PassKey) {
+   LayoutSuperclass<ToolbarButton>(this);
+ 
+@@ -510,8 +519,13 @@ void AvatarToolbarButton::UpdateLayoutInsets() {
+   // ring and its gap.
+   int total_icon_size =
+       (!icon || icon->IsEmpty()) ? GetIconSize() : icon->Size().width();
+-  const gfx::Insets insets = state_manager_.GetLayoutInsets(
++  gfx::Insets insets = state_manager_.GetLayoutInsets(
+       total_icon_size, GetIconSize(), is_label_visible);
++  if (!ui::TouchUiController::Get()->touch_ui()) {
++    // Classic UI: the avatar is larger than the other toolbar icons; shrink the
++    // padding so the button keeps the same size.
++    insets -= gfx::Insets::VH(3, is_label_visible ? 0 : 3);
++  }
+ 
+   SetLayoutInsets(insets);
+   SetHorizontalAlignment(is_label_visible ? gfx::ALIGN_LEFT
+diff --git a/chrome/browser/ui/views/profiles/avatar_toolbar_button.h b/chrome/browser/ui/views/profiles/avatar_toolbar_button.h
+index 7dca7fe1..6333fbf5 100644
+--- a/chrome/browser/ui/views/profiles/avatar_toolbar_button.h
++++ b/chrome/browser/ui/views/profiles/avatar_toolbar_button.h
+@@ -84,6 +84,7 @@ class AvatarToolbarButton : public ToolbarButton,
+   bool ShouldBlendHighlightColor() const override;
+   void AddedToWidget() override;
+   void OnBoundsChanged(const gfx::Rect& previous_bounds) override;
++  int GetIconSize() const override;
+ 
+  private:
+   // Used by tests to access the private state_manager_ for verification.
+diff --git a/chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.cc b/chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.cc
+index 7d5f1b84..bae0396b 100644
+--- a/chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.cc
++++ b/chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.cc
+@@ -82,7 +82,11 @@
+ #include "ui/base/l10n/l10n_util.h"
+ #include "ui/base/resource/resource_bundle.h"
+ #include "ui/base/ui_base_features.h"
++#include "ui/color/color_id.h"
++#include "ui/color/color_provider.h"
++#include "ui/gfx/color_utils.h"
+ #include "ui/gfx/image/image_skia.h"
++#include "ui/gfx/paint_vector_icon.h"
+ 
+ namespace {
+ 
+@@ -2079,6 +2083,17 @@ std::pair<ui::ImageModel, AvatarIconType> StateProvider::GetAvatarIcon(
+     const ui::ColorProvider& color_provider) const {
+   auto [image, icon_type] =
+       GetProfileAvatarImage(profile(), color_provider, icon_size);
++  if (icon_type == AvatarIconType::kPlaceholder) {
++    // Classic UI: a white person on a disc in the frame color.
++    const SkColor fill = color_provider.GetColor(ui::kColorFrameActive);
++    const SkColor stroke = color_utils::IsDark(fill)
++                               ? SK_ColorWHITE
++                               : SkColorSetRGB(0x5F, 0x63, 0x68);
++    image = gfx::Image(profiles::AddBackgroundToImage(
++        gfx::CreateVectorIcon(kPersonFilledPaddedSmallOldIcon, icon_size,
++                              stroke),
++        fill));
++  }
+   ui::ImageModel avatar_model =
+       ui::ImageModel::FromImage(profiles::GetSizedAvatarIcon(
+           image, icon_size, icon_size, profiles::SHAPE_CIRCLE));
+diff --git a/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc b/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
+index 623fe640..14061887 100644
+--- a/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
++++ b/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
+@@ -12,6 +12,7 @@
+ #include "base/memory/raw_ptr.h"
+ #include "base/numerics/safe_conversions.h"
+ #include "cc/paint/paint_flags.h"
++#include "cc/paint/paint_shader.h"
+ #include "chrome/browser/themes/theme_properties.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+@@ -25,10 +26,13 @@
+ #include "chrome/browser/ui/views/tabs/common/tab_group_style.h"
+ #include "chrome/browser/ui/views/tabs/tab/glow_hover_controller.h"
+ #include "chrome/grit/theme_resources.h"
++#include "third_party/skia/include/core/SkColor.h"
+ #include "third_party/skia/include/core/SkPath.h"
+ #include "third_party/skia/include/core/SkPathBuilder.h"
+ #include "third_party/skia/include/core/SkRRect.h"
+ #include "ui/base/theme_provider.h"
++#include "ui/color/color_provider.h"
++#include "ui/display/screen.h"
+ #include "ui/gfx/animation/tween.h"
+ #include "ui/gfx/canvas.h"
+ #include "ui/gfx/favicon_size.h"
+@@ -202,10 +206,15 @@ SkPath HorizontalTabStyleViews::GetPath(TabStyle::PathType path_type,
+ 
+   // Overlap the toolbar below us so that gaps don't occur when rendering at
+   // non-integral display scale factors.
+-  const float extended_bottom = aligned_bounds.bottom();
+   const float bottom_extension =
+       GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap) * scale;
+-  float tab_bottom = extended_bottom - bottom_extension;
++  float tab_bottom = aligned_bounds.bottom() - bottom_extension;
++  // Classic UI: tabs are painted above the toolbar, so only the active tab may
++  // reach into the row they share with it. Background and hovered tabs stop
++  // short of it.
++  const float extended_bottom = path_type == TabStyle::PathType::kHighlight
++                                    ? tab_bottom
++                                    : aligned_bounds.bottom();
+ 
+   // Path-specific adjustments:
+   const float stroke_adjustment = stroke_thickness * scale;
+@@ -709,9 +718,10 @@ SkColor HorizontalTabStyleViews::GetTabSeparatorColor() const {
+     return gfx::kPlaceholderColor;
+   }
+ 
+-  return cp->GetColor(delegate_->GetView()->GetWidget()->ShouldPaintAsActive()
+-                          ? kColorTabDividerFrameActive
+-                          : kColorTabDividerFrameInactive);
++  // Classic UI: the separator is the inactive tab title color blended into the
++  // tab strip until it reaches a 2.5:1 contrast ratio.
++  return std::get<3>(tab_style()->GetContrastRatioValues(
++      delegate_->GetView()->GetWidget()->ShouldPaintAsActive(), cp));
+ }
+ 
+ SkColor HorizontalTabStyleViews::GetCurrentTabBackgroundColor(
+@@ -815,15 +825,56 @@ void HorizontalTabStyleViews::PaintBackgroundHover(gfx::Canvas* canvas,
+       GetPath(TabStyle::PathType::kHighlight, canvas->image_scale(), {});
+   canvas->ClipPath(fill_path, true);
+ 
+-  SkColor hover_color =
+-      GetCurrentTabBackgroundColor(GetSelectionState(), /*hovered=*/true);
++  const views::View* const view = delegate_->GetView();
++  const bool frame_active =
++      view->GetWidget() ? view->GetWidget()->ShouldPaintAsActive() : true;
++  const ui::ColorProvider* const color_provider = view->GetColorProvider();
++  const SkColor active_color = tab_style()->GetTabBackgroundColor(
++      TabStyle::TabSelectionState::kActive, /*hovered=*/false, frame_active,
++      color_provider);
++  const float animation_value = static_cast<float>(GetHoverAnimationValue());
+ 
+   cc::PaintFlags flags;
+   flags.setAntiAlias(true);
+-  flags.setColor(hover_color);
+-  canvas->DrawRect(
+-      gfx::ScaleToEnclosingRect(delegate_->GetView()->GetLocalBounds(), scale),
+-      flags);
++  const bool is_inactive =
++      GetSelectionState() == TabStyle::TabSelectionState::kInactive;
++  if (!is_inactive) {
++    flags.setColor(
++        GetCurrentTabBackgroundColor(GetSelectionState(), /*hovered=*/true));
++    canvas->DrawRect(
++        gfx::ScaleToEnclosingRect(view->GetLocalBounds(), scale), flags);
++  }
++
++  // Classic UI: a radial glow under the cursor.
++  gfx::Point cursor = display::Screen::Get()->GetCursorScreenPoint();
++  views::View::ConvertPointFromScreen(view, &cursor);
++  SkPoint center = SkPoint::Make(cursor.x() * scale, cursor.y() * scale);
++  const float radius = std::max(view->width() / 4.0f, 16.0f) * scale;
++  const float glow_opacity =
++      std::get<2>(tab_style()->GetContrastRatioValues(frame_active,
++                                                      color_provider)) *
++      animation_value;
++  const SkColor glow_color = SkColorSetA(
++      active_color, base::ClampRound<uint8_t>(glow_opacity * 0xff));
++  const SkColor4f colors[2] = {
++      SkColor4f::FromColor(glow_color),
++      SkColor4f::FromColor(SkColorSetA(glow_color, SK_AlphaTRANSPARENT))};
++  cc::PaintFlags glow_flags;
++  glow_flags.setAntiAlias(true);
++  glow_flags.setShader(cc::PaintShader::MakeRadialGradient(
++      center, radius, colors, nullptr, 2, SkTileMode::kClamp));
++  canvas->sk_canvas()->drawRect(
++      SkRect::MakeXYWH(center.x() - radius, center.y() - radius, radius * 2,
++                       radius * 2),
++      glow_flags);
++
++  if (is_inactive) {
++    flags.setColor(SkColorSetA(
++        active_color, base::ClampRound<uint8_t>(GetHoverOpacity() *
++                                                animation_value * 0xff)));
++    canvas->DrawRect(
++        gfx::ScaleToEnclosingRect(view->GetLocalBounds(), scale), flags);
++  }
+ }
+ 
+ void HorizontalTabStyleViews::PaintBackgroundStroke(
+diff --git a/chrome/browser/ui/views/tabs/tab.cc b/chrome/browser/ui/views/tabs/tab.cc
+index 1742f82b..f80ca279 100644
+--- a/chrome/browser/ui/views/tabs/tab.cc
++++ b/chrome/browser/ui/views/tabs/tab.cc
+@@ -118,7 +118,7 @@ constexpr int kPinnedTabExtraWidthToRenderAsNormal = 30;
+ // Additional padding of close button to the right of the tab
+ // indicator when `extra_alert_indicator_padding_` is true.
+ constexpr int kTabAlertIndicatorCloseButtonPaddingAdjustmentTouchUI = 8;
+-constexpr int kTabAlertIndicatorCloseButtonPaddingAdjustment = 4;
++constexpr int kTabAlertIndicatorCloseButtonPaddingAdjustment = 6;
+ 
+ bool g_show_hover_card_on_mouse_hover = true;
+ 
+@@ -501,7 +501,16 @@ void Tab::Layout(PassKey) {
+   const bool was_showing_icon = showing_icon_;
+   UpdateIconVisibility();
+ 
+-  const int start = contents_rect.x();
++  // Classic UI: extra leading space balances the close button on the right.
++  constexpr int kExtraLeftPaddingToBalanceCloseButtonPadding = 4;
++  const bool large_enough_for_close_button =
++      contents_rect.width() >= (ui::TouchUiController::Get()->touch_ui()
++                                    ? kTouchMinimumContentsWidthForCloseButtons
++                                    : kMinimumContentsWidthForCloseButtons);
++  const int start =
++      contents_rect.x() + (!data().pinned && large_enough_for_close_button
++                               ? kExtraLeftPaddingToBalanceCloseButtonPadding
++                               : 0);
+ 
+   // Position the underline under the tab contents.
+   constexpr int kGlicUnderlineYOffset = 8;
+@@ -846,6 +855,11 @@ void Tab::OnMouseCaptureLost() {
+ void Tab::OnMouseMoved(const ui::MouseEvent& event) {
+   controller_->OnMouseEventInTab(this, event);
+ 
++  // Classic UI: repaint so the hover glow follows the cursor.
++  if (mouse_hovered_) {
++    SchedulePaint();
++  }
++
+   // Linux enter/leave events are sometimes flaky, so we don't want to "miss"
+   // an enter event and fail to hover the tab.
+   //
+diff --git a/chrome/browser/ui/views/tabs/tab_container.cc b/chrome/browser/ui/views/tabs/tab_container.cc
+index 18323408..be3642bf 100644
+--- a/chrome/browser/ui/views/tabs/tab_container.cc
++++ b/chrome/browser/ui/views/tabs/tab_container.cc
+@@ -900,6 +900,9 @@ void TabContainer::PaintChildren(const views::PaintInfo& paint_info) {
+   // added or removed, and in particular can be called while we are partway
+   // through creating a tab group and are not in a self-consistent state.
+ 
++  // Classic UI: the tab shape overlaps its neighbors, so the hovered tab must be
++  // painted above them. Hovering does not dirty the cache; re-sort every paint.
++  MarkZOrderCacheDirty();
+   UpdateZOrderCacheIfDirty();
+   for (const auto& child : z_ordered_children_cache_) {
+     // The compositor handles painting children with layers separately.
+diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
+index b8c6263c..baeba06e 100644
+--- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
++++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
+@@ -420,7 +420,7 @@ void ToolbarView::Init() {
+       !features::IsWebUIExtensionsContainerEnabled()) {
+     extensions_container = std::make_unique<ExtensionsToolbarDesktop>(browser_);
+ 
+-    toolbar_divider = std::make_unique<ToolbarDivider>();
++    // Classic UI: no divider after the extensions button.
+   }
+ 
+   std::unique_ptr<MediaToolbarButtonView> media_button;
+diff --git a/components/vector_icons/volume_off_chrome_refresh_old.icon b/components/vector_icons/volume_off_chrome_refresh_old.icon
+index 481793dc..7cf1bf8f 100644
+--- a/components/vector_icons/volume_off_chrome_refresh_old.icon
++++ b/components/vector_icons/volume_off_chrome_refresh_old.icon
+@@ -2,109 +2,52 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
+-CANVAS_DIMENSIONS, 20,
+-FILL_RULE_NONZERO,
+-R_MOVE_TO, 16, 18.13,
+-R_LINE_TO, -2.23, -2.23,
+-R_ARC_TO, 6.93, 6.93, 0, 0, 1, -1.09, 0.55,
+-R_CUBIC_TO, -0.42, 0.17, -0.82, 0.3, -1.18, 0.38,
+-R_V_LINE_TO, -1.54,
+-R_CUBIC_TO, 0.17, -0.07, 0.36, -0.15, 0.59, -0.24,
+-R_CUBIC_TO, 0.23, -0.09, 0.42, -0.18, 0.57, -0.26,
+-LINE_TO, 10, 12.13,
+-R_V_LINE_TO, 3.9,
+-R_LINE_TO, -4, -4,
+-H_LINE_TO, 3,
+-R_V_LINE_TO, -4,
+-R_H_LINE_TO, 2.88,
+-R_LINE_TO, -4, -4.02,
+-R_LINE_TO, 1.06, -1.06,
+-R_LINE_TO, 14.12, 14.13,
+-CLOSE,
+-R_MOVE_TO, -0.12, -4.36,
+-R_LINE_TO, -1.08, -1.08,
+-R_CUBIC_TO, 0.22, -0.4, 0.4, -0.83, 0.52, -1.28,
+-R_CUBIC_TO, 0.12, -0.45, 0.19, -0.91, 0.19, -1.39,
+-R_ARC_TO, 5.27, 5.27, 0, 0, 0, -1.11, -3.3,
+-ARC_TO, 5.64, 5.64, 0, 0, 0, 11.5, 4.73,
+-V_LINE_TO, 3.19,
+-R_CUBIC_TO, 1.63, 0.32, 2.95, 1.13, 3.97, 2.42,
+-CUBIC_TO, 16.49, 6.9, 17, 8.37, 17, 10.02,
+-R_CUBIC_TO, 0, 0.67, -0.1, 1.32, -0.29, 1.95,
+-R_ARC_TO, 7.31, 7.31, 0, 0, 1, -0.83, 1.8,
+-CLOSE,
+-R_MOVE_TO, -2.58, -2.58,
+-LINE_TO, 11.5, 9.4,
+-R_V_LINE_TO, -2.54,
+-R_ARC_TO, 3.21, 3.21, 0, 0, 1, 1.47, 1.28,
+-R_ARC_TO, 3.51, 3.51, 0, 0, 1, 0.53, 1.88,
+-R_CUBIC_TO, 0, 0.2, -0.02, 0.39, -0.04, 0.59,
+-R_ARC_TO, 2.37, 2.37, 0, 0, 1, -0.16, 0.58,
+-CLOSE,
+-MOVE_TO, 10, 7.89,
+-LINE_TO, 8.06, 5.96,
+-LINE_TO, 10, 4.02,
+-CLOSE,
+-R_MOVE_TO, -1.5, 4.5,
+-R_V_LINE_TO, -1.77,
+-LINE_TO, 7, 9.13,
+-R_LINE_TO, -0.37, 0.4,
+-H_LINE_TO, 4.5,
+-R_V_LINE_TO, 1,
+-R_H_LINE_TO, 2.13,
+-CLOSE,
+-R_MOVE_TO, -0.75, -2.52,
++CANVAS_DIMENSIONS, 32,
++MOVE_TO, 6.5, 5.5,
++R_LINE_TO, 19, 19,
++R_LINE_TO, -1, 1,
++R_LINE_TO, -7.5, -7.5,
++R_V_LINE_TO, 7,
++R_LINE_TO, -6, -6,
++R_H_LINE_TO, -4,
++R_V_LINE_TO, -6,
++R_H_LINE_TO, 5,
++R_LINE_TO, -6.5, -6.5,
++CLOSE,
++MOVE_TO, 14.5, 9.5,
++R_LINE_TO, 2.5, 2.5,
++R_V_LINE_TO, -5,
++CLOSE,
++MOVE_TO, 19, 14,
++R_LINE_TO, 2, 2,
++R_V_LINE_TO, -3,
++R_H_LINE_TO, -2,
++CLOSE,
++MOVE_TO, 23, 12,
++R_V_LINE_TO, 6,
++R_LINE_TO, 2, 2,
++R_V_LINE_TO, -9,
++R_H_LINE_TO, -2,
+ CLOSE
+ 
+ CANVAS_DIMENSIONS, 16,
+-FILL_RULE_NONZERO,
+-R_MOVE_TO, 12.84, 14.63,
+-R_LINE_TO, -1.79, -1.8,
+-R_ARC_TO, 5.1, 5.1, 0, 0, 1, -0.84, 0.41,
+-R_CUBIC_TO, -0.33, 0.13, -0.63, 0.23, -0.91, 0.29,
+-R_V_LINE_TO, -1.3,
+-R_CUBIC_TO, 0.11, -0.05, 0.25, -0.11, 0.41, -0.17,
+-R_CUBIC_TO, 0.16, -0.07, 0.3, -0.12, 0.41, -0.18,
+-LINE_TO, 8.1, 9.86,
+-R_V_LINE_TO, 3.28,
+-LINE_TO, 4.71, 9.75,
+-H_LINE_TO, 2.23,
+-V_LINE_TO, 6.28,
+-H_LINE_TO, 4.54,
+-LINE_TO, 1.36, 3.07,
+-R_LINE_TO, 0.89, -0.89,
+-R_LINE_TO, 11.48, 11.56,
+-CLOSE,
+-R_MOVE_TO, 0, -3.57,
+-R_LINE_TO, -0.91, -0.92,
+-R_CUBIC_TO, 0.18, -0.32, 0.32, -0.66, 0.42, -1.02,
+-R_CUBIC_TO, 0.1, -0.36, 0.15, -0.73, 0.15, -1.1,
+-R_ARC_TO, 4.2, 4.2, 0, 0, 0, -0.89, -2.63,
+-R_ARC_TO, 4.57, 4.57, 0, 0, 0, -2.3, -1.6,
+-V_LINE_TO, 2.48,
+-R_ARC_TO, 5.31, 5.31, 0, 0, 1, 3.22, 1.96,
+-R_ARC_TO, 5.6, 5.6, 0, 0, 1, 1.24, 3.58,
+-R_CUBIC_TO, 0, 0.55, -0.08, 1.07, -0.24, 1.58,
+-R_CUBIC_TO, -0.16, 0.51, -0.39, 1, -0.68, 1.46,
+-CLOSE,
+-MOVE_TO, 10.78, 8.98,
+-R_LINE_TO, -1.48, -1.49,
+-V_LINE_TO, 5.43,
+-R_ARC_TO, 2.82, 2.82, 0, 0, 1, 1.66, 2.58,
+-R_CUBIC_TO, 0, 0.16, -0.02, 0.33, -0.04, 0.49,
+-R_ARC_TO, 1.79, 1.79, 0, 0, 1, -0.14, 0.48,
+-CLOSE,
+-R_MOVE_TO, -2.68, -2.7,
+-LINE_TO, 6.42, 4.58,
+-R_LINE_TO, 1.69, -1.68,
+-CLOSE,
+-MOVE_TO, 6.72, 9.8,
+-V_LINE_TO, 8.46,
+-LINE_TO, 5.61, 7.35,
+-R_LINE_TO, -0.3, 0.32,
+-H_LINE_TO, 3.62,
+-R_V_LINE_TO, 0.7,
+-R_H_LINE_TO, 1.67,
+-CLOSE,
+-R_MOVE_TO, -0.55, -1.9,
+-CLOSE
+\ No newline at end of file
++DISABLE_AA,
++MOVE_TO, 3, 2,
++R_LINE_TO, 10, 10,
++R_V_LINE_TO, 2,
++R_LINE_TO, -4, -4,
++R_V_LINE_TO, 3,
++R_LINE_TO, -4, -4,
++R_H_LINE_TO, -1,
++R_V_LINE_TO, -3,
++R_H_LINE_TO, 1,
++R_LINE_TO, -3, -3,
++CLOSE,
++NEW_PATH,
++STROKE, 1,
++MOVE_TO, 8.5f, 3,
++R_V_LINE_TO, 2.5f,
++MOVE_TO, 10.5f, 6,
++R_V_LINE_TO, 1.5f,
++MOVE_TO, 12.5f, 5,
++R_V_LINE_TO, 4.5f
+diff --git a/components/vector_icons/volume_up_chrome_refresh_old.icon b/components/vector_icons/volume_up_chrome_refresh_old.icon
+index a9d2ee05..4b5209af 100644
+--- a/components/vector_icons/volume_up_chrome_refresh_old.icon
++++ b/components/vector_icons/volume_up_chrome_refresh_old.icon
+@@ -2,78 +2,37 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
+-CANVAS_DIMENSIONS, 20,
+-FILL_RULE_NONZERO,
+-MOVE_TO, 11.5, 16.83,
+-V_LINE_TO, 15.27,
+-R_ARC_TO, 5.18, 5.18, 0, 0, 0, 2.9, -1.94,
+-R_CUBIC_TO, 0.74, -0.98, 1.11, -2.08, 1.11, -3.32,
+-R_CUBIC_TO, 0, -1.24, -0.37, -2.34, -1.11, -3.3,
+-ARC_TO, 5.67, 5.67, 0, 0, 0, 11.5, 4.71,
+-V_LINE_TO, 3.15,
+-R_CUBIC_TO, 1.61, 0.35, 2.93, 1.16, 3.96, 2.44,
+-CUBIC_TO, 16.48, 6.86, 17, 8.33, 17, 9.98,
+-R_CUBIC_TO, 0, 1.65, -0.51, 3.12, -1.53, 4.41,
+-R_CUBIC_TO, -1.02, 1.29, -2.34, 2.1, -3.97, 2.44,
+-CLOSE,
+-MOVE_TO, 3, 11.98,
+-R_V_LINE_TO, -4,
+-R_H_LINE_TO, 3,
+-R_LINE_TO, 4, -4,
+-R_V_LINE_TO, 12,
+-R_LINE_TO, -4, -4,
+-CLOSE,
+-R_MOVE_TO, 8.5, 1.15,
+-V_LINE_TO, 6.83,
+-R_CUBIC_TO, 0.63, 0.28, 1.12, 0.71, 1.47, 1.28,
+-R_CUBIC_TO, 0.36, 0.57, 0.53, 1.19, 0.53, 1.88,
+-R_CUBIC_TO, 0, 0.68, -0.18, 1.29, -0.53, 1.86,
+-R_ARC_TO, 3.3, 3.3, 0, 0, 1, -1.47, 1.28,
+-CLOSE,
+-R_MOVE_TO, -3, -5.52,
+-LINE_TO, 6.63, 9.48,
+-H_LINE_TO, 4.5,
+-R_V_LINE_TO, 1,
+-R_H_LINE_TO, 2.13,
+-LINE_TO, 8.5, 12.36,
+-CLOSE,
+-MOVE_TO, 6.61, 9.96,
++CANVAS_DIMENSIONS, 32,
++MOVE_TO, 17, 7,
++R_V_LINE_TO, 18,
++R_LINE_TO, -6, -6,
++R_H_LINE_TO, -4,
++R_V_LINE_TO, -6,
++R_H_LINE_TO, 4,
++CLOSE,
++MOVE_TO, 19, 13,
++R_V_LINE_TO, 6,
++R_H_LINE_TO, 2,
++R_V_LINE_TO, -6,
++CLOSE,
++MOVE_TO, 23, 11,
++R_V_LINE_TO, 10,
++R_H_LINE_TO, 2,
++R_V_LINE_TO, -10,
+ CLOSE
+ 
+ CANVAS_DIMENSIONS, 16,
+-FILL_RULE_NONZERO,
+-MOVE_TO, 9.31, 13.54,
+-R_V_LINE_TO, -1.32,
+-R_ARC_TO, 4.19, 4.19, 0, 0, 0, 2.31, -1.56,
+-R_ARC_TO, 4.28, 4.28, 0, 0, 0, 0.89, -2.65,
+-R_ARC_TO, 4.2, 4.2, 0, 0, 0, -0.89, -2.64,
+-R_ARC_TO, 4.58, 4.58, 0, 0, 0, -2.3, -1.6,
+-V_LINE_TO, 2.45,
+-R_CUBIC_TO, 1.3, 0.28, 2.38, 0.94, 3.21, 1.97,
+-R_CUBIC_TO, 0.84, 1.03, 1.25, 2.22, 1.25, 3.56,
+-R_ARC_TO, 5.57, 5.57, 0, 0, 1, -1.24, 3.57,
+-R_CUBIC_TO, -0.83, 1.04, -1.9, 1.7, -3.21, 1.98,
+-CLOSE,
+-MOVE_TO, 2.24, 9.72,
+-V_LINE_TO, 6.25,
+-R_H_LINE_TO, 2.48,
+-R_LINE_TO, 3.39, -3.39,
+-R_V_LINE_TO, 10.25,
+-LINE_TO, 4.72, 9.72,
+-CLOSE,
+-R_MOVE_TO, 7.07, 0.83,
+-V_LINE_TO, 5.42,
+-R_CUBIC_TO, 0.51, 0.23, 0.91, 0.58, 1.21, 1.04,
+-R_CUBIC_TO, 0.3, 0.46, 0.45, 0.97, 0.45, 1.54,
+-R_CUBIC_TO, 0, 0.55, -0.15, 1.06, -0.45, 1.52,
+-R_CUBIC_TO, -0.3, 0.46, -0.7, 0.81, -1.21, 1.04,
+-CLOSE,
+-MOVE_TO, 6.72, 6.2,
+-R_LINE_TO, -1.43, 1.43,
+-H_LINE_TO, 3.62,
+-R_V_LINE_TO, 0.7,
+-H_LINE_TO, 5.29,
+-LINE_TO, 6.72, 9.77,
+-CLOSE,
+-MOVE_TO, 5.25, 7.97,
+-CLOSE
++DISABLE_AA,
++MOVE_TO, 9, 2,
++R_V_LINE_TO, 11,
++R_LINE_TO, -4, -4,
++R_H_LINE_TO, -1,
++R_V_LINE_TO, -3,
++R_H_LINE_TO, 1,
++CLOSE,
++NEW_PATH,
++STROKE, 1,
++MOVE_TO, 10.5f, 6,
++R_V_LINE_TO, 3,
++MOVE_TO, 12.5f, 5,
++R_V_LINE_TO, 5
+diff --git a/ui/base/ui_base_features.cc b/ui/base/ui_base_features.cc
+index 56e04899..3e49dea8 100644
+--- a/ui/base/ui_base_features.cc
++++ b/ui/base/ui_base_features.cc
+@@ -180,7 +180,13 @@ bool ShouldUseCursorEventHook() {
+ BASE_FEATURE(kSystemKeyboardLock, base::FEATURE_ENABLED_BY_DEFAULT);
+ 
+ // Enables GPU rasterization for all UI drawing (where not blocklisted).
++// Classic UI: off on Windows as before the 2023 refresh. MSAA rasterization
++// makes toolbar icons and tab curves look jagged.
++#if BUILDFLAG(IS_WIN)
++BASE_FEATURE(kUiGpuRasterization, base::FEATURE_DISABLED_BY_DEFAULT);
++#else
+ BASE_FEATURE(kUiGpuRasterization, base::FEATURE_ENABLED_BY_DEFAULT);
++#endif
+ 
+ bool IsUiGpuRasterizationEnabled() {
+   return base::FeatureList::IsEnabled(kUiGpuRasterization);
