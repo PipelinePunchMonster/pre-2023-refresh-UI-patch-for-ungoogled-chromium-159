@@ -32,3 +32,4 @@ classic-ui/06-polish.patch
 classic-ui/07-tabs-downloads-install.patch
 classic-ui/08-tabs-and-toolbar.patch
 classic-ui/09-download-toggle-menu-finishing.patch
+classic-ui/10-downloads-css-fix.patch
