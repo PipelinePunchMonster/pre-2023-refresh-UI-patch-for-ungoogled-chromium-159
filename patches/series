@@ -35,3 +35,5 @@ classic-ui/09-download-toggle-menu-finishing.patch
 classic-ui/10-downloads-css-fix.patch
 classic-ui/11-toggles-menu-arrow.patch
 classic-ui/12-history-page-classic-icons.patch
+classic-ui/13-internal-page-logo.patch
+classic-ui/14-history-search-text.patch

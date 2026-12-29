@@ -1,0 +1,137 @@
+diff --git a/chrome/browser/resources/downloads/toolbar.css b/chrome/browser/resources/downloads/toolbar.css
+index 9e6253ead..713f11d97 100644
+--- a/chrome/browser/resources/downloads/toolbar.css
++++ b/chrome/browser/resources/downloads/toolbar.css
+@@ -21,6 +21,12 @@
+   --cr-toolbar-icon-margin: 4px 6px;
+   --cr-toolbar-search-field-background: var(--google-grey-100);
+   --cr-toolbar-search-field-icon-color: var(--google-grey-700);
++  --cr-toolbar-search-field-icon-opacity: .7;
++  --cr-toolbar-search-field-input-caret-color: var(--google-blue-700);
++  --cr-toolbar-search-field-input-text-color: var(--google-grey-900);
++  --cr-toolbar-search-field-prompt-color: var(--google-grey-700);
++  --cr-toolbar-search-field-term-font-size: 13px;
++  --cr-toolbar-search-field-term-font-weight: 400;
+   --cr-toolbar-search-field-term-margin: 0 2px;
+   background-color: white;
+   flex: 1;
+@@ -32,6 +38,7 @@
+   #toolbar {
+     --cr-toolbar-search-field-background: rgba(0, 0, 0, .117);
+     --cr-toolbar-search-field-icon-color: var(--google-grey-500);
++    --cr-toolbar-search-field-input-text-color: white;
+     background-color: var(--google-grey-900-white-4-percent);
+   }
+ }
+@@ -42,11 +49,6 @@
+   padding: 0;
+ }
+ 
+-#toolbar::part(search-input) {
+-  font-size: 13px;
+-  font-weight: 400;
+-}
+-
+ cr-icon-button {
+   margin: 4px;
+ }
+diff --git a/chrome/browser/resources/history/app.css b/chrome/browser/resources/history/app.css
+index 776294404..47d4974cd 100644
+--- a/chrome/browser/resources/history/app.css
++++ b/chrome/browser/resources/history/app.css
+@@ -103,6 +103,8 @@
+ #tabs {
+   --cr-tabs-icon-margin-end: 12px;
+   --cr-tabs-selection-bar-width: 3px;
++  --cr-tabs-selected-tab-focused-font-weight: 700;
++  --cr-tabs-tab-opacity: .8;
+   --cr-tabs-tab-inline-padding: 16px;
+   border-bottom: 1px solid var(--separator-color);
+   display: flex;
+diff --git a/chrome/browser/resources/history/history_toolbar.css b/chrome/browser/resources/history/history_toolbar.css
+index a396368ff..b1f029216 100644
+--- a/chrome/browser/resources/history/history_toolbar.css
++++ b/chrome/browser/resources/history/history_toolbar.css
+@@ -27,6 +27,12 @@ cr-toolbar {
+   --cr-toolbar-icon-margin: 4px 6px;
+   --cr-toolbar-search-field-background: var(--google-grey-100);
+   --cr-toolbar-search-field-icon-color: var(--google-grey-700);
++  --cr-toolbar-search-field-icon-opacity: .7;
++  --cr-toolbar-search-field-input-caret-color: var(--google-blue-700);
++  --cr-toolbar-search-field-input-text-color: var(--google-grey-900);
++  --cr-toolbar-search-field-prompt-color: var(--google-grey-700);
++  --cr-toolbar-search-field-term-font-size: 13px;
++  --cr-toolbar-search-field-term-font-weight: 400;
+   --cr-toolbar-search-field-term-margin: 0 2px;
+   background-color: white;
+ </if>
+@@ -45,6 +51,7 @@ cr-toolbar {
+   cr-toolbar {
+     --cr-toolbar-search-field-background: rgba(0, 0, 0, .117);
+     --cr-toolbar-search-field-icon-color: var(--google-grey-500);
++    --cr-toolbar-search-field-input-text-color: white;
+     background-color: var(--google-grey-900-white-4-percent);
+     border-bottom: var(--cr-separator-line);
+   }
+@@ -56,11 +63,6 @@ cr-toolbar::part(search-field) {
+   padding: 0;
+ }
+ 
+-cr-toolbar::part(search-input) {
+-  font-size: 13px;
+-  font-weight: 400;
+-}
+-
+ cr-button {
+   border-radius: 4px;
+ }
+diff --git a/ui/webui/resources/cr_elements/cr_tabs/cr_tabs.css b/ui/webui/resources/cr_elements/cr_tabs/cr_tabs.css
+index b6b2e6740..f696180bb 100644
+--- a/ui/webui/resources/cr_elements/cr_tabs/cr_tabs.css
++++ b/ui/webui/resources/cr_elements/cr_tabs/cr_tabs.css
+@@ -41,7 +41,7 @@
+   flex: var(--cr-tabs-flex, auto);
+   height: 100%;
+   justify-content: center;
+-  opacity: 1;
++  opacity: var(--cr-tabs-tab-opacity, 1);
+   outline: none;
+   padding: 0 var(--cr-tabs-tab-inline-padding, 0);
+   position: relative;
+@@ -64,6 +64,10 @@
+   }
+ }
+ 
++.selected:focus {
++  font-weight: var(--cr-tabs-selected-tab-focused-font-weight, 500);
++}
++
+ .tab-icon {
+   -webkit-mask-position: center;
+   -webkit-mask-repeat: no-repeat;
+diff --git a/ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar_search_field.css b/ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar_search_field.css
+index 076db3e24..c2a14380c 100644
+--- a/ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar_search_field.css
++++ b/ui/webui/resources/cr_elements/cr_toolbar/cr_toolbar_search_field.css
+@@ -103,8 +103,8 @@ cr-icon-button {
+ #searchTerm {
+   -webkit-font-smoothing: antialiased;
+   flex: 1;
+-  font-size: 12px;
+-  font-weight: 500;
++  font-size: var(--cr-toolbar-search-field-term-font-size, 12px);
++  font-weight: var(--cr-toolbar-search-field-term-font-weight, 500);
+   line-height: 185%;
+   margin: var(--cr-toolbar-search-field-term-margin, 0);
+   min-width: 0;
+@@ -137,8 +137,8 @@ input {
+       var(--color-toolbar-search-field-foreground,
+       var(--cr-fallback-color-on-surface)));
+   font: inherit;
+-  font-size: 12px;
+-  font-weight: 500;
++  font-size: var(--cr-toolbar-search-field-term-font-size, 12px);
++  font-weight: var(--cr-toolbar-search-field-term-font-weight, 500);
+   outline: none;
+   padding: 0;
+   position: relative;
