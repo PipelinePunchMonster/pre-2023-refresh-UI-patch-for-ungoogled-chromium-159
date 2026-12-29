@@ -1,0 +1,171 @@
+diff --git a/chrome/browser/ui/views/page_info/page_info_main_view.cc b/chrome/browser/ui/views/page_info/page_info_main_view.cc
+--- a/chrome/browser/ui/views/page_info/page_info_main_view.cc
++++ b/chrome/browser/ui/views/page_info/page_info_main_view.cc
+@@ -245,20 +245,13 @@
+           base::BindRepeating(&PageInfoNavigationHandler::OpenCookiesPage,
+                               base::Unretained(navigation_handler_)),
+-          PageInfoViewFactory::GetImageModel(
+-              features::IsRoundedIconsEnabled()
+-                  ? vector_icons::kCookieIcon
+-                  : vector_icons::kCookieChromeRefreshOldIcon),
++          PageInfoViewFactory::GetImageModel(vector_icons::kCookieIcon),
+           l10n_util::GetStringUTF16(IDS_PAGE_INFO_COOKIES_HEADER),
+           /*subtitle_text=*/std::u16string(),
+           PageInfoViewFactory::GetOpenSubpageIcon()),
+       0);
+       cookie_button_->SetTooltipText(
+           l10n_util::GetStringUTF16(IDS_PAGE_INFO_COOKIES_TOOLTIP));
+       cookie_button_->SetID(
+           PageInfoViewFactory::VIEW_ID_PAGE_INFO_LINK_OR_BUTTON_COOKIES_SUBPAGE);
+       cookie_button_->SetProperty(views::kElementIdentifierKey,
+                                   kCookieButtonElementId);
+-      cookie_button_->SetTitleTextStyleAndColor(views::style::STYLE_BODY_3_MEDIUM,
+-                                                kColorPageInfoForeground);
+-      cookie_button_->SetSubtitleTextStyleAndColor(
+-          views::style::STYLE_BODY_4, kColorPageInfoSubtitleForeground);
+@@ -473,6 +466,4 @@
+     connection_button_->SetTooltipText(
+         l10n_util::GetStringUTF16(IDS_PAGE_INFO_SECURITY_SUBPAGE_BUTTON));
+-    connection_button_->SetTitleTextStyleAndColor(
+-        views::style::STYLE_BODY_3_MEDIUM, kColorPageInfoForeground);
+     // Show "About this site" and "Merchant trust" sections only if connection
+     // is secure, because security information has higher priority.
+@@ -648,11 +639,11 @@
+ std::unique_ptr<views::View> PageInfoMainView::CreateBubbleHeaderView() {
+   return views::Builder<views::FlexLayoutView>()
+-      .SetInteriorMargin(gfx::Insets::VH(0, 20))
++      .SetInteriorMargin(gfx::Insets::VH(0, 16))
+       .AddChildren(
+           views::Builder<views::Label>(
+               std::make_unique<views::Label>(
+                   std::u16string(), views::style::CONTEXT_DIALOG_TITLE,
+-                  views::style::STYLE_HEADLINE_4,
++                  views::style::STYLE_PRIMARY,
+                   gfx::DirectionalityMode::DIRECTIONALITY_AS_URL))
+               .CopyAddressTo(&title_)
+               .SetMultiLine(true)
+
+diff --git a/chrome/browser/ui/views/page_info/page_info_view_factory.cc b/chrome/browser/ui/views/page_info/page_info_view_factory.cc
+--- a/chrome/browser/ui/views/page_info/page_info_view_factory.cc
++++ b/chrome/browser/ui/views/page_info/page_info_view_factory.cc
+@@ -84,10 +84,12 @@
+ std::unique_ptr<views::View> PageInfoViewFactory::CreateSeparator(
+     int horizontal_inset) {
+-  int separator_spacing = ChromeLayoutProvider::Get()->GetDistanceMetric(
+-      DISTANCE_CONTENT_LIST_VERTICAL_MULTI);
++  // Match the pre-refresh Page Info spacing around separators.
++  const int separator_spacing = ChromeLayoutProvider::Get()->GetDistanceMetric(
++                                    DISTANCE_CONTENT_LIST_VERTICAL_MULTI) /
++                                2;
+   auto separator = std::make_unique<views::Separator>();
+   separator->SetProperty(views::kMarginsKey,
+                          gfx::Insets::VH(separator_spacing, horizontal_inset));
+   return separator;
+ }
+ // static
+@@ -94,5 +96,5 @@
+ std::unique_ptr<views::View> PageInfoViewFactory::CreateLabelWrapper() {
+   // Using the same constant as RichHoverButton so the labels are aligned.
+   const int icon_label_spacing = ChromeLayoutProvider::Get()->GetDistanceMetric(
+-      DISTANCE_RICH_HOVER_BUTTON_ICON_HORIZONTAL);
++      views::DISTANCE_RELATED_LABEL_HORIZONTAL);
+   auto label_wrapper = std::make_unique<views::View>();
+@@ -173,22 +175,20 @@
+ std::unique_ptr<views::View> PageInfoViewFactory::CreateSubpageHeader(
+     std::u16string title,
+     std::u16string subtitle) {
+   views::Builder<views::FlexLayoutView> label_wrapper;
+   label_wrapper.AddChild(views::Builder<views::Label>(
+                              std::make_unique<views::Label>(
+                                  title, views::style::CONTEXT_DIALOG_TITLE,
+-                                 views::style::STYLE_HEADLINE_4))
+-                             .SetEnabledColor(kColorPageInfoForeground)
++                                 views::style::STYLE_SECONDARY))
+                              .SetHorizontalAlignment(gfx::ALIGN_LEFT)
+                              .SetID(VIEW_ID_PAGE_INFO_SUBPAGE_TITLE));
+   if (!subtitle.empty()) {
+     label_wrapper.AddChild(
+         views::Builder<views::Label>(
+             std::make_unique<views::Label>(
+                 subtitle, views::style::CONTEXT_LABEL,
+-                views::style::STYLE_BODY_4,
++                views::style::STYLE_SECONDARY,
+                 gfx::DirectionalityMode::DIRECTIONALITY_AS_URL))
+-            .SetEnabledColor(kColorPageInfoSubtitleForeground)
+             .SetHorizontalAlignment(gfx::ALIGN_LEFT)
+             .SetAllowCharacterBreak(true)
+             .SetMultiLine(true));
+@@ -217,6 +217,4 @@
+                               base::DoNothing()),
+-                           features::IsRoundedIconsEnabled()
+-                               ? vector_icons::kArrowBackIcon
+-                               : vector_icons::kArrowBackChromeRefreshOldIcon,
++                           vector_icons::kArrowBackOldIcon,
+                            GetIconSize()))
+                       .SetID(VIEW_ID_PAGE_INFO_BACK_BUTTON)
+@@ -839,37 +837,23 @@
+ const ui::ImageModel PageInfoViewFactory::GetSiteSettingsIcon() {
+-  return GetImageModel(features::IsRoundedIconsEnabled()
+-                           ? vector_icons::kSettingsIcon
+-                           : vector_icons::kSettingsChromeRefreshOldIcon);
++  return GetImageModel(vector_icons::kSettingsOldIcon);
+ }
+ // static
+ const ui::ImageModel PageInfoViewFactory::GetExtensionIcon() {
+-  return GetImageModel(features::IsRoundedIconsEnabled()
+-                           ? vector_icons::kChromeExtensionIcon
+-                           : vector_icons::kExtensionChromeRefreshOldIcon);
++  return GetImageModel(vector_icons::kExtensionOldIcon);
+ }
+ // static
+ const ui::ImageModel PageInfoViewFactory::GetLaunchIcon() {
+-  return ui::ImageModel::FromVectorIcon(
+-      features::IsRoundedIconsEnabled()
+-          ? vector_icons::kOpenInNewFlippableIcon
+-          : vector_icons::kLaunchChromeRefreshOldIcon,
+-      ui::kColorIcon, GetIconSize());
++  return ui::ImageModel::FromVectorIcon(vector_icons::kLaunchOldIcon,
++                                        ui::kColorIcon, GetIconSize());
+ }
+ // static
+ const ui::ImageModel PageInfoViewFactory::GetConnectionSecureIcon() {
+-  return GetImageModel(features::IsRoundedIconsEnabled()
+-                           ? vector_icons::kLockIcon
+-                           : vector_icons::kHttpsValidOldIcon);
++  return GetImageModel(vector_icons::kHttpsValidOldIcon);
+ }
+ // static
+ const ui::ImageModel PageInfoViewFactory::GetOpenSubpageIcon() {
+-  // GetIconSize() does not work for subpage icons because the default size of
+-  // features::IsRoundedIconsEnabled() ? vector_icons::kArrowRightFlippableIcon
+-  // : kSubmenuArrowOldIcon is 8 rather than 16.
+-  constexpr int kIconSize = 20;
+-  return ui::ImageModel::FromVectorIcon(
+-      features::IsRoundedIconsEnabled()
+-          ? vector_icons::kKeyboardArrowRightFlippableIcon
+-          : vector_icons::kSubmenuArrowChromeRefreshOldIcon,
+-      ui::kColorIcon, kIconSize);
++  // The classic submenu arrow uses an 8px icon.
++  constexpr int kIconSize = 8;
++  return ui::ImageModel::FromVectorIcon(vector_icons::kSubmenuArrowOldIcon,
++                                        ui::kColorIcon, kIconSize);
+ }
+
+diff --git a/chrome/browser/ui/views/controls/rich_hover_button.cc b/chrome/browser/ui/views/controls/rich_hover_button.cc
+--- a/chrome/browser/ui/views/controls/rich_hover_button.cc
++++ b/chrome/browser/ui/views/controls/rich_hover_button.cc
+@@ -78,6 +78,6 @@
+       .AddChild(views::Builder<views::Label>()
+                     .CopyAddressTo(&title_)
+                     .SetTextContext(views::style::CONTEXT_DIALOG_BODY_TEXT)
+-                    .SetTextStyle(views::style::STYLE_BODY_3_MEDIUM)
++                    .SetTextStyle(views::style::STYLE_PRIMARY)
+                     .SetHorizontalAlignment(gfx::ALIGN_LEFT)
+                     .SetCanProcessEventsWithinSubtree(false))
+@@ -249,5 +249,5 @@
+ void RichHoverButton::RecreateLayout() {
+   const int icon_label_spacing = ChromeLayoutProvider::Get()->GetDistanceMetric(
+-      DISTANCE_RICH_HOVER_BUTTON_ICON_HORIZONTAL);
++      views::DISTANCE_RELATED_LABEL_HORIZONTAL);
+   views::TableLayout* table_layout =
+       SetLayoutManager(std::make_unique<views::TableLayout>());
