@@ -1,0 +1,31 @@
+diff --git a/ui/views/controls/menu/menu_config_win.cc b/ui/views/controls/menu/menu_config_win.cc
+index ce504c30f..2691dce58 100644
+--- a/ui/views/controls/menu/menu_config_win.cc
++++ b/ui/views/controls/menu/menu_config_win.cc
+@@ -35,7 +35,7 @@ void MenuConfig::InitPlatform() {
+   separator_height = 7;
+   separator_horizontal_border_padding = 2;
+   arrow_size = 8;
+-  arrow_to_edge_padding = 5;
++  arrow_to_edge_padding = 6;
+   reserve_dedicated_arrow_column = true;
+   always_reserve_check_region = true;
+   icon_label_spacing = 12;
+diff --git a/ui/views/controls/menu/menu_item_view.cc b/ui/views/controls/menu/menu_item_view.cc
+index 1f750d27d..bcb35821e 100644
+--- a/ui/views/controls/menu/menu_item_view.cc
++++ b/ui/views/controls/menu/menu_item_view.cc
+@@ -1044,8 +1044,12 @@ ProposedLayout MenuItemView::CalculateProposedLayout(
+     }
+ 
+     if (submenu_arrow_image_view_) {
++      // Classic UI: with a dedicated arrow column, trailing_padding() already
++      // holds the arrow and its padding, so they must not be added twice.
+       const int right_border =
+-          submenu->trailing_padding() - config.item_horizontal_padding +
++          (config.reserve_dedicated_arrow_column
++               ? GetItemHorizontalBorder()
++               : submenu->trailing_padding() - config.item_horizontal_padding) +
+           (type_ == Type::kActionableSubMenu
+                ? config.actionable_submenu_arrow_to_edge_padding
+                : config.arrow_to_edge_padding);

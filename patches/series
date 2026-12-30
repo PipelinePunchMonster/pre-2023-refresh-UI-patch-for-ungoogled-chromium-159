@@ -40,3 +40,5 @@ classic-ui/14-history-search-text.patch
 classic-ui/15-download-popup.patch
 classic-ui/16-site-info-popup.patch
 classic-ui/17-download-focus-and-address-bar-results.patch
+classic-ui/18-menu-submenu-arrow.patch
+classic-ui/19-omnibox-popup-pre-refresh.patch
