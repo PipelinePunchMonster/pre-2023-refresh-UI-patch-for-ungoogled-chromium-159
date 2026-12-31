@@ -44,3 +44,5 @@ classic-ui/18-menu-submenu-arrow.patch
 classic-ui/19-omnibox-popup-pre-refresh.patch
 classic-ui/20-omnibox-popup-match-124.patch
 classic-ui/21-history-page-classic.patch
+classic-ui/22-address-bar-polish.patch
+classic-ui/23-extensions-menu-and-memory-icon.patch

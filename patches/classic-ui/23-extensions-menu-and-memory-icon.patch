@@ -1,0 +1,159 @@
+diff --git a/chrome/app/vector_icons/BUILD.gn b/chrome/app/vector_icons/BUILD.gn
+index 2e8b22e..a7abaae 100644
+--- a/chrome/app/vector_icons/BUILD.gn
++++ b/chrome/app/vector_icons/BUILD.gn
+@@ -212,6 +212,7 @@ aggregate_vector_icons("chrome_vector_icons") {
+     "match_case.icon",
+     "media_toolbar_button_chrome_refresh_old.icon",
+     "media_toolbar_button_touch_old.icon",
++    "memory_saver_classic.icon",
+     "menu_book.icon",
+     "menu_book_chrome_refresh_old.icon",
+     "mobile.icon",
+diff --git a/chrome/app/vector_icons/memory_saver_classic.icon b/chrome/app/vector_icons/memory_saver_classic.icon
+new file mode 100644
+index 0000000..f1f877c
+--- /dev/null
++++ b/chrome/app/vector_icons/memory_saver_classic.icon
+@@ -0,0 +1,23 @@
++// Copyright 2022 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++CANVAS_DIMENSIONS, 24,
++MOVE_TO, 20.38f, 8.57f,
++R_LINE_TO, -1.23f, 1.85f,
++R_ARC_TO, 8, 8, 0, 0, 1, -0.22f, 7.58f,
++H_LINE_TO, 5.07f,
++ARC_TO, 8, 8, 0, 0, 1, 15.58f, 6.85f,
++R_LINE_TO, 1.85f, -1.23f,
++ARC_TO, 10, 10, 0, 0, 0, 3.35f, 19,
++R_ARC_TO, 2, 2, 0, 0, 0, 1.72f, 1,
++R_H_LINE_TO, 13.85f,
++R_ARC_TO, 2, 2, 0, 0, 0, 1.74f, -1,
++R_ARC_TO, 10, 10, 0, 0, 0, -0.27f, -10.44f,
++CLOSE,
++R_MOVE_TO, -9.79f, 6.84f,
++R_ARC_TO, 2, 2, 0, 0, 0, 2.83f, 0,
++R_LINE_TO, 5.66f, -8.49f,
++R_LINE_TO, -8.49f, 5.66f,
++R_ARC_TO, 2, 2, 0, 0, 0, 0, 2.83f,
++CLOSE
+diff --git a/chrome/browser/ui/views/chrome_layout_provider.cc b/chrome/browser/ui/views/chrome_layout_provider.cc
+index 2f209ee..e1a83e8 100644
+--- a/chrome/browser/ui/views/chrome_layout_provider.cc
++++ b/chrome/browser/ui/views/chrome_layout_provider.cc
+@@ -132,7 +132,7 @@ int ChromeLayoutProvider::GetDistanceMetric(int metric) const {
+     case DISTANCE_EXTENSIONS_MENU_WIDTH:
+       return kMediumDialogWidth;
+     case DISTANCE_EXTENSIONS_MENU_BUTTON_ICON_SIZE:
+-      return 20;
++      return 16;
+     case DISTANCE_EXTENSIONS_MENU_BUTTON_ICON_SMALL_SIZE:
+       return 16;
+     case DISTANCE_EXTENSIONS_MENU_EXTENSION_ICON_SIZE:
+diff --git a/chrome/browser/ui/views/extensions/extensions_menu_item_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_item_view.cc
+index 1a2736b..1be497e 100644
+--- a/chrome/browser/ui/views/extensions/extensions_menu_item_view.cc
++++ b/chrome/browser/ui/views/extensions/extensions_menu_item_view.cc
+@@ -151,14 +151,14 @@ ExtensionMenuItemView::ExtensionMenuItemView(
+                                  ui::ImageModel::FromVectorIcon(
+                                      features::IsRoundedIconsEnabled()
+                                          ? kMoreVertIcon
+-                                         : kBrowserToolsChromeRefreshOldIcon,
++                                         : kBrowserToolsOldIcon,
+                                      kColorExtensionMenuIcon, icon_size))
+                   .SetImageModel(
+                       views::Button::STATE_DISABLED,
+                       ui::ImageModel::FromVectorIcon(
+                           features::IsRoundedIconsEnabled()
+                               ? kMoreVertIcon
+-                              : kBrowserToolsChromeRefreshOldIcon,
++                              : kBrowserToolsOldIcon,
+                           kColorExtensionMenuIconDisabled, icon_size)));
+ 
+   if (allow_pinning) {
+@@ -215,10 +215,10 @@ void ExtensionMenuItemView::UpdatePinButton(bool is_force_pinned,
+ 
+   // Update the icon based on whether the extension is pinned.
+   const gfx::VectorIcon& icon =
+-      is_pinned
+-          ? features::IsRoundedIconsEnabled() ? kKeepOffIcon : kKeepOffOldIcon
++      is_pinned ? features::IsRoundedIconsEnabled() ? kKeepOffIcon
++                                                    : views::kUnpinOldIcon
+       : features::IsRoundedIconsEnabled() ? kKeepIcon
+-                                          : kKeepOldIcon;
++                                          : views::kPinOldIcon;
+   const ui::ColorId icon_color_id =
+       is_pinned ? kColorExtensionMenuPinButtonIcon : kColorExtensionMenuIcon;
+   const ui::ColorId disabled_icon_color_id =
+diff --git a/chrome/browser/ui/views/extensions/extensions_menu_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_view.cc
+index 3bbfbd1..6d40389 100644
+--- a/chrome/browser/ui/views/extensions/extensions_menu_view.cc
++++ b/chrome/browser/ui/views/extensions/extensions_menu_view.cc
+@@ -100,6 +100,9 @@ ExtensionsMenuView::ExtensionsMenuView(
+     browser_->GetTabStripModel()->AddObserver(this);
+   }
+   set_margins(gfx::Insets(0));
++  // Classic UI: tighter title margins and barely rounded corners.
++  set_title_margins(gfx::Insets::TLBR(16, 16, 0, 16));
++  set_corner_radius(4);
+ 
+   SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+   SetShowCloseButton(true);
+@@ -175,10 +178,9 @@ void ExtensionsMenuView::Populate() {
+       base::BindRepeating(&chrome::ShowExtensions, browser_, std::string()));
+ 
+   ChromeLayoutProvider* provider = ChromeLayoutProvider::Get();
+-  views::LayoutProvider* layout_provider = views::LayoutProvider::Get();
+ 
+-  const gfx::Insets dialog_insets =
+-      layout_provider->GetInsetsMetric(views::InsetsMetric::INSETS_DIALOG);
++  // Classic UI: 16dp instead of 20dp.
++  const gfx::Insets dialog_insets(16);
+   // TODO(emiliapaz): Note that `DISTANCE_EXTENSIONS_MENU_ICON_SPACING` relies
+   // on CreateBubbleMenuItem() using the same inset as
+   // `DISTANCE_EXTENSIONS_MENU_BUTTON_MARGIN`.
+@@ -192,7 +194,7 @@ void ExtensionsMenuView::Populate() {
+                         ui::ImageModel::FromVectorIcon(
+                             features::IsRoundedIconsEnabled()
+                                 ? vector_icons::kSettingsIcon
+-                                : vector_icons::kSettingsChromeRefreshOldIcon,
++                                : vector_icons::kSettingsOldIcon,
+                             ui::kColorIcon,
+                             provider->GetDistanceMetric(
+                                 DISTANCE_EXTENSIONS_MENU_BUTTON_ICON_SIZE)));
+@@ -213,9 +215,8 @@ void ExtensionsMenuView::Populate() {
+ 
+ std::unique_ptr<views::View>
+ ExtensionsMenuView::CreateExtensionButtonsContainer() {
+-  views::LayoutProvider* layout_provider = views::LayoutProvider::Get();
+-  const gfx::Insets dialog_insets =
+-      layout_provider->GetInsetsMetric(views::InsetsMetric::INSETS_DIALOG);
++  // Classic UI: 16dp instead of 20dp.
++  const gfx::Insets dialog_insets(16);
+ 
+   auto extension_buttons = std::make_unique<views::View>();
+   extension_buttons->SetLayoutManager(std::make_unique<views::BoxLayout>(
+diff --git a/chrome/browser/ui/views/tabs/hovercard/fade_footer_view.cc b/chrome/browser/ui/views/tabs/hovercard/fade_footer_view.cc
+index 1b9a705..292f86f 100644
+--- a/chrome/browser/ui/views/tabs/hovercard/fade_footer_view.cc
++++ b/chrome/browser/ui/views/tabs/hovercard/fade_footer_view.cc
+@@ -181,7 +181,7 @@ void FadeAlertFooterRow::SetData(const AlertFooterRowData& data) {
+     SetContent(
+         ui::ImageModel::FromVectorIcon(
+             features::IsRoundedIconsEnabled() ? kSpeedIcon
+-                                              : kPerformanceSpeedometerOldIcon,
++                                              : kMemorySaverClassicIcon,
+             kColorHoverCardTabAlertAudioPlayingIcon,
+             GetLayoutConstant(LayoutConstant::kTabAlertIndicatorIconWidth)),
+         row_text);
+@@ -212,7 +212,7 @@ void FadePerformanceFooterRow::SetData(const PerformanceRowData& data) {
+ 
+     const ui::ImageModel icon_image_model = ui::ImageModel::FromVectorIcon(
+         features::IsRoundedIconsEnabled() ? kSpeedIcon
+-                                          : kPerformanceSpeedometerOldIcon,
++                                          : kMemorySaverClassicIcon,
+         kColorHoverCardTabAlertAudioPlayingIcon,
+         GetLayoutConstant(LayoutConstant::kTabAlertIndicatorIconWidth));
+     SetContent(icon_image_model, row_text);
