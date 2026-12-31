@@ -1,0 +1,519 @@
+diff --git a/chrome/browser/ui/color/chrome_color_mixer.cc b/chrome/browser/ui/color/chrome_color_mixer.cc
+index ecb18331b..dd59a309f 100644
+--- a/chrome/browser/ui/color/chrome_color_mixer.cc
++++ b/chrome/browser/ui/color/chrome_color_mixer.cc
+@@ -872,9 +872,9 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
+   mixer[kColorToolbarGlicButtonBackgroundDefault] = {
+       ui::kColorSysHeaderContainer};
+   mixer[kColorToolbarSeparator] = {kColorToolbarSeparatorDefault};
+-  mixer[kColorToolbarActionItemEngaged] = {
+-      ui::PickGoogleColor(ui::kColorThrobber, kColorToolbar,
+-                          color_utils::kMinimumVisibleContrastRatio)};
++  // Classic UI: lit toolbar icons, such as the download arrow, use the same
++  // blue as the download progress ring instead of the Windows accent color.
++  mixer[kColorToolbarActionItemEngaged] = {kColorDownloadToolbarButtonActive};
+   mixer[kColorToolbarSeparatorDefault] =
+       ui::SetAlpha(kColorToolbarButtonIcon, 0x4D);
+   mixer[kColorToolbarText] = {kColorToolbarTextDefault};
+diff --git a/chrome/browser/ui/toolbar/app_menu_model.cc b/chrome/browser/ui/toolbar/app_menu_model.cc
+index 515ab1f21..b26f5d4f1 100644
+--- a/chrome/browser/ui/toolbar/app_menu_model.cc
++++ b/chrome/browser/ui/toolbar/app_menu_model.cc
+@@ -715,15 +715,12 @@ SaveAndShareSubMenuModel::SaveAndShareSubMenuModel(
+     BrowserWindowInterface* browser)
+     : SimpleMenuModel(delegate) {
+   if (media_router::MediaRouterEnabled(browser->GetProfile())) {
+-    AddTitle(l10n_util::GetStringUTF16(IDS_SAVE_AND_SHARE_MENU_CAST));
+-    SetElementIdentifierAt(GetItemCount() - 1, AppMenuModel::kCastTitleItem);
+     AddItemWithStringIdAndVectorIcon(
+         this, IDC_ROUTE_MEDIA, IDS_MEDIA_ROUTER_MENU_ITEM_TITLE,
+         features::IsRoundedIconsEnabled() ? kCastIcon
+                                           : kCastChromeRefreshOldIcon);
+     AddSeparator(ui::NORMAL_SEPARATOR);
+   }
+-  AddTitle(l10n_util::GetStringUTF16(IDS_SAVE_AND_SHARE_MENU_SAVE));
+   AddItemWithStringIdAndVectorIcon(this, IDC_SAVE_PAGE, IDS_SAVE_PAGE,
+                                    features::IsRoundedIconsEnabled()
+                                        ? kFileSaveIcon
+@@ -751,7 +748,6 @@ SaveAndShareSubMenuModel::SaveAndShareSubMenuModel(
+   if (!sharing_hub::SharingIsDisabledByPolicy(browser->GetProfile()) ||
+       sharing_hub::DesktopScreenshotsFeatureEnabled(browser->GetProfile())) {
+     AddSeparator(ui::NORMAL_SEPARATOR);
+-    AddTitle(l10n_util::GetStringUTF16(IDS_SAVE_AND_SHARE_MENU_SHARE));
+     if (!sharing_hub::SharingIsDisabledByPolicy(browser->GetProfile())) {
+       AddItemWithStringIdAndVectorIcon(
+           this, IDC_COPY_URL, IDS_APP_MENU_COPY_LINK,
+diff --git a/ui/color/ui_color_mixer.cc b/ui/color/ui_color_mixer.cc
+index 9b657f07b..4408fa45f 100644
+--- a/ui/color/ui_color_mixer.cc
++++ b/ui/color/ui_color_mixer.cc
+@@ -258,18 +258,21 @@ void AddUiColorMixer(ColorProvider* provider, const ColorProviderKey& key) {
+   mixer[kColorThrobberPreconnect] = {kColorSubtleAccent};
+   mixer[kColorToggleButtonShadow] = {kColorMidground};
+   mixer[kColorToggleButtonThumbOff] = {kColorSecondaryForeground};
+-  // Classic UI: the enabled toggle uses the pre-2023 blues, a solid knob on a
+-  // half transparent track.
+-  mixer[kColorToggleButtonThumbOn] = {dark_mode ? gfx::kGoogleBlue300
+-                                                : gfx::kGoogleBlue600};
++  // Classic UI: the enabled toggle as Chrome 116 colored it, based on the
++  // standard Google blue instead of the Windows accent color.
++  const SkColor toggle_blue =
++      dark_mode ? gfx::kGoogleBlue300 : gfx::kGoogleBlue600;
++  mixer[kColorToggleButtonThumbOn] = {toggle_blue};
+   if (dark_mode) {
+     mixer[kColorToggleButtonThumbOff] +=
+         AlphaBlend(kColorPrimaryForeground, FromTransformInput(), 0x0D);
++    mixer[kColorToggleButtonThumbOn] +=
++        AlphaBlend(kColorPrimaryForeground, FromTransformInput(), 0x0D);
+   }
+   mixer[kColorToggleButtonTrackOff] =
+       dark_mode ? ColorTransform(gfx::kGoogleGrey700) : kColorMidground;
+   mixer[kColorToggleButtonTrackOn] =
+-      SetAlpha(kColorToggleButtonThumbOn, 0x80);
++      PickGoogleColor(toggle_blue, kColorToggleButtonThumbOn, 2.13f);
+   mixer[kColorTooltipBackground] = GetResultingPaintColor(
+       SetAlpha(kColorPrimaryBackground, 0xCC), {kColorWindowBackground});
+   mixer[kColorTooltipForeground] = GetResultingPaintColor(
+diff --git a/ui/views/controls/button/toggle_button.cc b/ui/views/controls/button/toggle_button.cc
+index 585e7889f..51f913f6a 100644
+--- a/ui/views/controls/button/toggle_button.cc
++++ b/ui/views/controls/button/toggle_button.cc
+@@ -47,20 +47,13 @@ namespace views {
+ namespace {
+ 
+ // Constants are measured in dip.
+-constexpr gfx::Size kTrackSize = gfx::Size(26, 16);
+-constexpr int kThumbInset = -4;
+-constexpr int kThumbInsetSelected = -2;
+-constexpr int kThumbPressedOutset = 1;
+-constexpr int kHoverDiameter = 20;
+-constexpr float kBorderStrokeWidth = 1.0f;
+-
+-const gfx::Size GetTrackSize() {
+-  return kTrackSize;
+-}
+-
+-int GetThumbInset(bool is_on) {
+-  return is_on ? kThumbInsetSelected : kThumbInset;
+-}
++// Classic UI: the pre-2023 switch, a 16 dip knob on a 28x12 dip track.
++constexpr gfx::Size kTrackSize = gfx::Size(28, 12);
++// Margins from edge of track to edge of view.
++constexpr int kTrackVerticalMargin = 5;
++constexpr int kTrackHorizontalMargin = 6;
++// How far the knob reaches past the edge of the track.
++constexpr int kThumbOutset = 2;
+ 
+ }  // namespace
+ 
+@@ -85,16 +78,9 @@ class ToggleButton::ThumbView : public View {
+   ThumbView& operator=(const ThumbView&) = delete;
+   ~ThumbView() override = default;
+ 
+-  void Update(const gfx::Rect& bounds,
+-              float color_ratio,
+-              float hover_ratio,
+-              bool is_on,
+-              bool is_hovered) {
++  void Update(const gfx::Rect& bounds, float color_ratio) {
+     SetBoundsRect(bounds);
+     color_ratio_ = color_ratio;
+-    hover_ratio_ = hover_ratio;
+-    is_on_ = is_on;
+-    is_hovered_ = is_hovered;
+     SchedulePaint();
+   }
+ 
+@@ -147,15 +133,6 @@ class ToggleButton::ThumbView : public View {
+         GetThumbColor(/*is_on=*/false).ResolveToSkColor(color_provider);
+     SkColor thumb_color =
+         color_utils::AlphaBlend(thumb_on_color, thumb_off_color, color_ratio_);
+-    if (is_hovered_ && is_on_) {
+-      // This will blend and additional color into the "on" state thumb color
+-      // while the view is hovered. This will also take into account both the
+-      // off->on color animating along with the hover animation. Those
+-      // animations are running independently.
+-      thumb_color = color_utils::AlphaBlend(
+-          color_provider->GetColor(ui::kColorToggleButtonThumbOnHover),
+-          thumb_color, hover_ratio_);
+-    }
+     thumb_flags.setColor(thumb_color);
+ 
+     // We want the circle to have an integer pixel diameter and to be aligned
+@@ -176,17 +153,12 @@ class ToggleButton::ThumbView : public View {
+   std::optional<ui::ColorVariant> thumb_on_color_;
+   std::optional<ui::ColorVariant> thumb_off_color_;
+ 
+-  bool is_on_ = false;
+-  bool is_hovered_ = false;
+-
+   // Color ratio between 0 and 1 that controls the thumb color.
+   float color_ratio_ = 0.0f;
+-  // Color ratio between 0 and 1 that controls the thumb hover color.
+-  float hover_ratio_ = 0.0f;
+ };
+ 
+ ToggleButton::ToggleButton(PressedCallback callback)
+-    : ToggleButton(std::move(callback), /*has_thumb_shadow=*/false) {}
++    : ToggleButton(std::move(callback), /*has_thumb_shadow=*/true) {}
+ 
+ ToggleButton::ToggleButton(PressedCallback callback, bool has_thumb_shadow)
+     : Button(std::move(callback)) {
+@@ -203,25 +175,15 @@ ToggleButton::ToggleButton(PressedCallback callback, bool has_thumb_shadow)
+   // InkDrop event triggering is handled in NotifyClick().
+   SetHasInkDropActionOnClick(false);
+   InkDrop::UseInkDropForSquareRipple(InkDrop::Get(this),
+-                                     /*highlight_on_hover=*/true,
++                                     /*highlight_on_hover=*/false,
+                                      /*highlight_on_focus=*/false,
+-                                     /*show_highlight_on_ripple=*/true);
++                                     /*show_highlight_on_ripple=*/false);
+   InkDrop::Get(this)->SetCreateRippleCallback(base::BindRepeating(
+       [](ToggleButton* host,
+          gfx::Insets insets) -> std::unique_ptr<InkDropRipple> {
+         gfx::Rect rect = host->thumb_view_->GetLocalBounds();
+         rect.Inset(insets);
+-        const SkColor pressed_color = host->GetPressedColor();
+-        const float pressed_alpha = SkColorGetA(pressed_color);
+-        std::unique_ptr<SquareInkDropRipple> ripple =
+-            std::make_unique<SquareInkDropRipple>(
+-                InkDrop::Get(host), gfx::Size(kHoverDiameter, kHoverDiameter),
+-                kHoverDiameter / 2, rect.size(), rect.height() / 2,
+-                rect.CenterPoint(), SkColorSetA(pressed_color, SK_AlphaOPAQUE),
+-                pressed_alpha / SK_AlphaOPAQUE);
+-        ripple->set_activated_shape(
+-            views::SquareInkDropRipple::ActivatedShape::kCircle);
+-        return ripple;
++        return InkDrop::Get(host)->CreateSquareRipple(rect.CenterPoint());
+       },
+       this, -thumb_view_->GetShadowOutsets()));
+   InkDrop::Get(this)->SetBaseColorCallback(base::BindRepeating(
+@@ -229,21 +191,6 @@ ToggleButton::ToggleButton(PressedCallback callback, bool has_thumb_shadow)
+         return host->GetTrackColor(host->GetIsOn() || host->HasFocus());
+       },
+       this));
+-  InkDrop::Get(this)->SetCreateHighlightCallback(base::BindRepeating(
+-      [](ToggleButton* host) {
+-        const gfx::Rect thumb_bounds = host->thumb_view_->GetLocalBounds();
+-        const gfx::Size thumb_size(kHoverDiameter, kHoverDiameter);
+-        const SkColor hover_color = host->GetHoverColor();
+-        const float hover_alpha = SkColorGetA(hover_color);
+-        auto ink_drop_highlight = std::make_unique<InkDropHighlight>(
+-            thumb_size, thumb_size.height() / 2,
+-            gfx::PointF(thumb_bounds.CenterPoint()),
+-            SkColorSetA(hover_color, SK_AlphaOPAQUE));
+-        ink_drop_highlight->set_visible_opacity(hover_alpha / SK_AlphaOPAQUE);
+-        return ink_drop_highlight;
+-      },
+-      this));
+-
+   // Even though ToggleButton doesn't paint anything, declare us as flipped in
+   // RTL mode so that FocusRing correctly flips as well.
+   SetFlipCanvasOnPaintForRTLUI(true);
+@@ -346,29 +293,27 @@ void ToggleButton::RemoveLayerFromRegions(ui::Layer* layer) {
+ 
+ gfx::Size ToggleButton::CalculatePreferredSize(
+     const SizeBounds& /*available_size*/) const {
+-  gfx::Rect rect(GetTrackSize());
++  gfx::Rect rect(kTrackSize);
++  rect.Inset(gfx::Insets::VH(-kTrackVerticalMargin, -kTrackHorizontalMargin));
+   rect.Inset(-GetInsets());
+   return rect.size();
+ }
+ 
+ gfx::Rect ToggleButton::GetTrackBounds() const {
+   gfx::Rect track_bounds(GetContentsBounds());
+-  track_bounds.ClampToCenteredSize(GetTrackSize());
++  track_bounds.ClampToCenteredSize(kTrackSize);
+   return track_bounds;
+ }
+ 
+ gfx::Rect ToggleButton::GetThumbBounds() const {
+   gfx::Rect thumb_bounds(GetTrackBounds());
+-  thumb_bounds.Inset(gfx::Insets(-GetThumbInset(GetIsOn())));
++  thumb_bounds.Inset(gfx::Insets(-kThumbOutset));
+   thumb_bounds.set_x(thumb_bounds.x() +
+                      slide_animation_.GetCurrentValue() *
+                          (thumb_bounds.width() - thumb_bounds.height()));
+   // The thumb is a circle, so the width should match the height.
+   thumb_bounds.set_width(thumb_bounds.height());
+   thumb_bounds.Inset(thumb_view_->GetShadowOutsets());
+-  if (GetState() == STATE_PRESSED) {
+-    thumb_bounds.Outset(kThumbPressedOutset);
+-  }
+   return thumb_bounds;
+ }
+ 
+@@ -378,13 +323,7 @@ double ToggleButton::GetAnimationProgress() const {
+ 
+ void ToggleButton::UpdateThumb() {
+   thumb_view_->Update(GetThumbBounds(),
+-                      static_cast<float>(slide_animation_.GetCurrentValue()),
+-                      static_cast<float>(hover_animation_.GetCurrentValue()),
+-                      GetIsOn(), IsMouseHovered());
+-  if (IsMouseHovered()) {
+-    InkDrop::Get(this)->GetInkDrop()->SetHovered(
+-        !slide_animation_.is_animating());
+-  }
++                      static_cast<float>(slide_animation_.GetCurrentValue()));
+ }
+ 
+ SkColor ToggleButton::GetTrackColor(bool is_on) const {
+@@ -481,22 +420,10 @@ void ToggleButton::PaintButtonContents(gfx::Canvas* canvas) {
+   track_flags.setColor(color_utils::AlphaBlend(
+       GetTrackColor(true), GetTrackColor(false), color_ratio));
+   canvas->DrawRoundRect(track_rect, radius, track_flags);
+-  if (!GetIsOn() && inner_border_enabled_) {
+-    track_rect.Inset(kBorderStrokeWidth * dsf / 2.0f);
+-    track_flags.setColor(
+-        GetColorProvider()->GetColor(ui::kColorToggleButtonShadow));
+-    track_flags.setStrokeWidth(kBorderStrokeWidth * dsf);
+-    track_flags.setStyle(cc::PaintFlags::kStroke_Style);
+-    canvas->DrawRoundRect(track_rect, radius, track_flags);
+-  }
+   canvas->Restore();
+ }
+ 
+-void ToggleButton::AnimationEnded(const gfx::Animation* animation) {
+-  if (animation == &slide_animation_ && IsMouseHovered()) {
+-    InkDrop::Get(this)->GetInkDrop()->SetHovered(true);
+-  }
+-}
++void ToggleButton::AnimationEnded(const gfx::Animation* animation) {}
+ 
+ void ToggleButton::AnimationProgressed(const gfx::Animation* animation) {
+   if (animation == &slide_animation_ || animation == &hover_animation_) {
+diff --git a/ui/webui/resources/cr_elements/cr_toggle/cr_toggle.css b/ui/webui/resources/cr_elements/cr_toggle/cr_toggle.css
+index 81d33bf3c..a567e8ecc 100644
+--- a/ui/webui/resources/cr_elements/cr_toggle/cr_toggle.css
++++ b/ui/webui/resources/cr_elements/cr_toggle/cr_toggle.css
+@@ -8,181 +8,101 @@
+  * #scheme=relative
+  * #css_wrapper_metadata_end */
+ 
++/* Classic UI: the pre-2023 switch, a 16px knob on a 28x12px track. */
++
+ :host {
+-  --cr-toggle-checked-bar-color:
+-      var(--color-toggle-button-track-on,
+-          var(--cr-fallback-color-primary));
+-  --cr-toggle-checked-button-color:
+-      var(--color-toggle-button-thumb-on,
+-          var(--cr-fallback-color-on-primary));
+-  --cr-toggle-checked-ripple-color: var(
+-      --cr-active-neutral-on-subtle-background-color);
+-  --cr-toggle-ripple-diameter: 20px;
+-  --cr-toggle-unchecked-bar-color:
+-      var(--color-toggle-button-track-off,
+-          var(--cr-fallback-color-surface-variant));
+-  --cr-toggle-unchecked-button-color:
+-      var(--color-toggle-button-thumb-off,
+-          var(--cr-fallback-color-outline));
+-  --cr-toggle-unchecked-ripple-color: var(
+-      --cr-active-neutral-on-subtle-background-color);
+-  --cr-toggle-bar-border-color: var(--cr-toggle-unchecked-button-color);
+-  --cr-toggle-bar-border: 1px solid var(--cr-toggle-bar-border-color);
+-  --cr-toggle-bar-width: 26px;
+-  --cr-toggle-knob-diameter: 8px;
++  --cr-toggle-checked-bar-color: var(--google-blue-600);
++  --cr-toggle-checked-button-color: var(--google-blue-600);
++  --cr-toggle-checked-ripple-color: rgba(var(--google-blue-600-rgb), .2);
++  --cr-toggle-ripple-diameter: 40px;
++  --cr-toggle-unchecked-bar-color: var(--google-grey-400);
++  --cr-toggle-unchecked-button-color: white;
++  --cr-toggle-unchecked-ripple-color: rgba(var(--google-grey-600-rgb), .15);
+   -webkit-tap-highlight-color: transparent;
+   cursor: pointer;
+   display: block;
+-  height: fit-content;
+   isolation: isolate;
+-  min-width: initial;
++  min-width: 34px;
+   outline: none;
+   position: relative;
+-  width: fit-content;
++  width: 34px;
+ }
+ 
+ @media (forced-colors: active) {
+-  /* TODO(crbug.com/40168415): cr-toggle heavily relies on
+-     background-color to convey various states (on/off,
+-     enabled/disabled). Until proper specs for HCM exist, this styling
+-     at least makes the toggle visible. Replace with a HCM compliant
+-     implementation once specs exist. */
+-  :host #knob {
+-    background-color: CanvasText !important;
++  :host {
++    forced-color-adjust: none;
+   }
+ }
+ 
+-:host(:active) {
+-  --cr-toggle-knob-diameter: 10px;
+-}
+-
+-:host([checked]) {
+-  --cr-toggle-bar-border-color: var(--cr-toggle-checked-bar-color);
+-  --cr-toggle-knob-diameter: 12px;
++@media (prefers-color-scheme: dark) {
++  :host {
++    --cr-toggle-checked-bar-color: var(--google-blue-300);
++    --cr-toggle-checked-button-color: var(--google-blue-300);
++    --cr-toggle-checked-ripple-color: rgba(var(--google-blue-300-rgb), .4);
++    --cr-toggle-unchecked-bar-color: var(--google-grey-500);
++    --cr-toggle-unchecked-button-color: var(--google-grey-300);
++    --cr-toggle-unchecked-ripple-color: rgba(var(--google-grey-300-rgb), .4);
++  }
+ }
+ 
+-:host([checked]:active) {
+-  --cr-toggle-knob-diameter: 14px;
++/* Keep the prefers-color-scheme and [dark] rules the same. */
++:host([dark]) {
++  --cr-toggle-checked-bar-color: var(--google-blue-300);
++  --cr-toggle-checked-button-color: var(--google-blue-300);
++  --cr-toggle-checked-ripple-color: rgba(var(--google-blue-300-rgb), .4);
++  --cr-toggle-unchecked-bar-color: var(--google-grey-500);
++  --cr-toggle-unchecked-button-color: var(--google-grey-300);
++  --cr-toggle-unchecked-ripple-color: rgba(var(--google-grey-300-rgb), .4);
+ }
+ 
+ :host([disabled]) {
+-  --cr-toggle-checked-bar-color:
+-      var(--color-toggle-button-track-on-disabled,
+-          var(--cr-fallback-color-disabled-background));
+-  --cr-toggle-checked-button-color:
+-      var(--color-toggle-button-thumb-on-disabled, var(--cr-fallback-color-surface));
+-  --cr-toggle-unchecked-bar-color: transparent;
+-  --cr-toggle-unchecked-button-color:
+-      var(--color-toggle-button-thumb-off-disabled,
+-          var(--cr-fallback-color-disabled-foreground));
+-  --cr-toggle-bar-border-color: var(--cr-toggle-unchecked-button-color);
+   cursor: initial;
+-  opacity: 1;
++  opacity: var(--cr-disabled-opacity);
+   pointer-events: none;
+ }
+ 
+-:host([checked][disabled]) {
+-  --cr-toggle-bar-border: none;
+-}
+-
+ #bar {
+   background-color: var(--cr-toggle-unchecked-bar-color);
+-  border: var(--cr-toggle-bar-border);
+-  border-radius: 50px;
+-  box-sizing: border-box;
+-  display: block;
+-  height: 16px;
++  border-radius: 8px;
++  height: 12px;
+   left: 3px;
+-  opacity: 1;
+-  position: initial;
++  position: absolute;
+   top: 2px;
+   transition: background-color linear 80ms;
+-  width: var(--cr-toggle-bar-width);
++  width: 28px;
+   z-index: 0;
+ }
+ 
+ :host([checked]) #bar {
+   background-color: var(--cr-toggle-checked-bar-color);
+-  opacity: 1;
++  opacity: var(--cr-toggle-checked-bar-opacity, 0.5);
+ }
+ 
+-:host(:focus-visible) #bar {
+-  outline: 2px solid var(--cr-toggle-checked-bar-color);
+-  outline-offset: 2px;
++:host(:focus-visible) #ink {
++  outline: var(--cr-toggle-ripple-ring, 2px solid
++      var(--cr-toggle-checked-button-color));
++  border-radius: 50%;
+ }
+ 
+ #knob {
+-  /* Distance between knob center to the edge of the control is the same
+-     for both checked and unchecked. */
+-  --cr-toggle-knob-center-edge-distance_: 8px;
+-
+-  /* Direction for on/off states
+-      - +1 means 'off' to the left, 'on' to the right, used in LTR.
+-      - -1 means 'off' to the right, 'on' to the left, used in RTL. */
+-  --cr-toggle-knob-direction_: 1;
+-
+-  /* Absolute distance from the center position to either left or
+-     right. */
+-  --cr-toggle-knob-travel-distance_: calc(
+-      0.5 * var(--cr-toggle-bar-width) -
+-      var(--cr-toggle-knob-center-edge-distance_));
+-
+-  /* Positions in the horizontal (x-axis) dimension that the knob can be
+-    in. The center position is only used for calculations, and is never
+-    presented to the user. */
+-  --cr-toggle-knob-position-center_: calc(
+-      0.5 * var(--cr-toggle-bar-width) + -50%);
+-  --cr-toggle-knob-position-start_: calc(
+-      var(--cr-toggle-knob-position-center_) -
+-      var(--cr-toggle-knob-direction_) *
+-      var(--cr-toggle-knob-travel-distance_));
+-  --cr-toggle-knob-position-end_: calc(
+-      var(--cr-toggle-knob-position-center_) +
+-      var(--cr-toggle-knob-direction_) *
+-      var(--cr-toggle-knob-travel-distance_));
+-
+   background-color: var(--cr-toggle-unchecked-button-color);
+   border-radius: 50%;
+-  box-shadow: none;
++  box-shadow: var(--cr-toggle-box-shadow, 0 1px 3px 0 rgba(0, 0, 0, .4));
+   display: block;
+-  height: var(--cr-toggle-knob-diameter);
+-  position: absolute;
+-  top: 50%;
+-  transform: translate(var(--cr-toggle-knob-position-start_), -50%);
+-  transition: transform linear 80ms, background-color linear 80ms,
+-      width linear 80ms, height linear 80ms;
+-  width: var(--cr-toggle-knob-diameter);
++  height: 16px;
++  position: relative;
++  transition: transform linear 80ms, background-color linear 80ms;
++  width: 16px;
+   z-index: 1;
+ }
+ 
+ :host([checked]) #knob {
+   background-color: var(--cr-toggle-checked-button-color);
+-  transform: translate(var(--cr-toggle-knob-position-end_), -50%);
+-}
+-
+-:host-context([dir=rtl]) #knob {
+-  left: 0;
+-  /* Flip the knob's on/off direction for RTL */
+-  --cr-toggle-knob-direction_: -1;
++  transform: translate3d(18px, 0, 0);
+ }
+ 
+-:host([checked]:active) #knob,
+-:host([checked]:hover) #knob {
+-  --cr-toggle-checked-button-color:
+-      var(--color-toggle-button-thumb-on-hover,
+-          var(--cr-fallback-color-primary-container));
+-}
+-
+-:host(:hover) #knob::before {
+-  background-color: var(--cr-hover-on-subtle-background-color);
+-  border-radius: 50%;
+-  content: '';
+-  height: var(--cr-toggle-ripple-diameter);
+-  left: 50%;
+-  position: absolute;
+-  top: 50%;
+-  transform: translate(-50%, -50%);
+-  width: var(--cr-toggle-ripple-diameter);
++:host-context([dir=rtl]):host([checked]) #knob {
++  transform: translate3d(-18px, 0, 0);
+ }
+ 
+ #ink {

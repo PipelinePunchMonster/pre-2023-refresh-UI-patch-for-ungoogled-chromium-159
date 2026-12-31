@@ -1,0 +1,159 @@
+diff --git a/chrome/browser/ui/color/chrome_color_mixer.cc b/chrome/browser/ui/color/chrome_color_mixer.cc
+index 96fa32f9..d53f8a4e 100644
+--- a/chrome/browser/ui/color/chrome_color_mixer.cc
++++ b/chrome/browser/ui/color/chrome_color_mixer.cc
+@@ -864,7 +864,7 @@ void AddChromeColorMixer(ui::ColorProvider* provider,
+       ui::kColorSysHeaderContainer};
+   mixer[kColorToolbarSeparator] = {kColorToolbarSeparatorDefault};
+   mixer[kColorToolbarActionItemEngaged] = {
+-      ui::PickGoogleColor(ui::kColorSysPrimary, kColorToolbar,
++      ui::PickGoogleColor(ui::kColorThrobber, kColorToolbar,
+                           color_utils::kMinimumVisibleContrastRatio)};
+   mixer[kColorToolbarSeparatorDefault] =
+       ui::SetAlpha(kColorToolbarButtonIcon, 0x4D);
+diff --git a/chrome/browser/ui/color/material_chrome_color_mixer.cc b/chrome/browser/ui/color/material_chrome_color_mixer.cc
+index b5dbe96e..576c447b 100644
+--- a/chrome/browser/ui/color/material_chrome_color_mixer.cc
++++ b/chrome/browser/ui/color/material_chrome_color_mixer.cc
+@@ -126,13 +126,6 @@ void AddMaterialChromeColorMixer(ui::ColorProvider* provider,
+   mixer[kColorDownloadBubbleInfoIcon] = {ui::kColorSysOnSurfaceSubtle};
+   mixer[kColorDownloadBubbleShowAllDownloadsIcon] = {ui::kColorIconSecondary};
+   mixer[kColorDownloadBubblePrimaryIcon] = {ui::kColorSysPrimary};
+-  mixer[kColorDownloadToolbarButtonActive] = ui::PickGoogleColor(
+-      ui::kColorSysPrimary, kColorDownloadToolbarButtonRingBackground,
+-      color_utils::kMinimumVisibleContrastRatio);
+-  mixer[kColorDownloadToolbarButtonRingBackground] = {
+-      ui::kColorSysNeutralOutline};
+-  mixer[kColorDownloadToolbarButtonAnimationForeground] =
+-      AdjustHighlightColorForContrast(ui::kColorSysPrimary, ui::kColorSysBase);
+ 
+   // Download History WebUI colors.
+   mixer[kColorDownloadManagerItemError] = {ui::kColorSysError};
+diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+index 87b2cca2..07ce856f 100644
+--- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
++++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+@@ -882,6 +882,10 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+       const int leading_margin = GetHorizontalTabStripLeadingMargin(params);
+       tabstrip_bounds = GetBoundsWithExclusion(
+           params, views().horizontal_tab_strip_region_view, leading_margin);
++      // Classic UI: never let the tab strip push the toolbar down.
++      tabstrip_bounds.set_height(
++          std::min(tabstrip_bounds.height(),
++                   GetLayoutConstant(LayoutConstant::kTabStripHeight)));
+       params.SetTop(tabstrip_bounds.bottom() -
+                     GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap));
+       needs_exclusion = false;
+@@ -1444,6 +1448,10 @@ gfx::Rect BrowserViewTabbedLayoutImpl::CalculateTopContainerLayout(
+       const int leading_margin = GetHorizontalTabStripLeadingMargin(params);
+       tabstrip_bounds = GetBoundsWithExclusion(
+           params, views().horizontal_tab_strip_region_view, leading_margin);
++      // Classic UI: never let the tab strip push the toolbar down.
++      tabstrip_bounds.set_height(
++          std::min(tabstrip_bounds.height(),
++                   GetLayoutConstant(LayoutConstant::kTabStripHeight)));
+       params.SetTop(tabstrip_bounds.bottom() -
+                     GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap));
+       needs_exclusion = false;
+diff --git a/chrome/browser/ui/views/tabs/tab.cc b/chrome/browser/ui/views/tabs/tab.cc
+index 096d2e82..1742f82b 100644
+--- a/chrome/browser/ui/views/tabs/tab.cc
++++ b/chrome/browser/ui/views/tabs/tab.cc
+@@ -517,7 +517,12 @@ void Tab::Layout(PassKey) {
+ 
+   // The bounds for the favicon will include extra width for the attention
+   // indicator, but visually it will be smaller at kFaviconSize wide.
+-  gfx::Rect favicon_bounds(start, contents_rect.y(), 0, 0);
++  // Classic UI: center on the visible tab, which excludes the toolbar overlap.
++  const int visible_height =
++      height() -
++      GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap);
++  gfx::Rect favicon_bounds(start, Center(visible_height, gfx::kFaviconSize), 0,
++                           0);
+   if (showing_icon_) {
+     if (center_icon_) {
+       // When centering the favicon, the favicon is allowed to escape the normal
+@@ -587,7 +592,9 @@ void Tab::Layout(PassKey) {
+     const gfx::Size image_size = alert_indicator_button_->GetPreferredSize();
+     gfx::Rect bounds(
+         std::max(contents_rect.x(), right - image_size.width()),
+-        contents_rect.y() + Center(contents_rect.height(), image_size.height()),
++        Center(height() - GetLayoutConstant(
++                              LayoutConstant::kTabstripToolbarOverlap),
++               image_size.height()),
+         image_size.width(), image_size.height());
+     if (center_icon_) {
+       // When centering the alert icon, it is allowed to escape the normal
+@@ -630,8 +637,10 @@ void Tab::Layout(PassKey) {
+     const int title_width = std::max(title_right - title_left, 0);
+     // The Label will automatically center the font's cap height within the
+     // provided vertical space.
+-    const gfx::Rect title_bounds(title_left, GetLocalBounds().y(), title_width,
+-                                 GetLocalBounds().height());
++    const gfx::Rect title_bounds(
++        title_left, GetLocalBounds().y(), title_width,
++        GetLocalBounds().height() -
++            GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap));
+     show_title = title_width > 0;
+ 
+     if (title_bounds != target_title_bounds_) {
+diff --git a/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc b/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc
+index 5d7ce619..c481e785 100644
+--- a/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc
++++ b/chrome/browser/ui/views/toolbar/pinned_action_toolbar_button.cc
+@@ -15,6 +15,7 @@
+ #include "base/notreached.h"
+ #include "base/strings/strcat.h"
+ #include "chrome/browser/profiles/profile.h"
++#include "chrome/browser/ui/actions/chrome_action_id.h"
+ #include "chrome/browser/ui/actions/chrome_action_properties.h"
+ #include "chrome/browser/ui/browser_actions.h"
+ #include "chrome/browser/ui/browser_commands.h"
+@@ -327,7 +328,9 @@ void PinnedActionToolbarButton::UpdateStatusIndicator() {
+     SetDefaultBackgroundColorId(kChromeColorsStart);
+     UpdateColorsAndInsets();
+   }
+-  if (action_engaged_ && is_icon_visible_) {
++  // Classic UI: the download button has no underline.
++  if (action_engaged_ && is_icon_visible_ &&
++      GetActionId() != kActionShowDownloads) {
+     status_indicator_->Show();
+   } else {
+     status_indicator_->Hide();
+diff --git a/chrome/browser/ui/web_applications/pwa_install_page_action.cc b/chrome/browser/ui/web_applications/pwa_install_page_action.cc
+index a5285b3b..135ca6bb 100644
+--- a/chrome/browser/ui/web_applications/pwa_install_page_action.cc
++++ b/chrome/browser/ui/web_applications/pwa_install_page_action.cc
+@@ -7,6 +7,7 @@
+ #include <string>
+ 
+ #include "base/auto_reset.h"
++#include "base/command_line.h"
+ #include "base/metrics/field_trial_params.h"
+ #include "base/types/optional_ref.h"
+ #include "chrome/browser/banners/app_banner_manager_desktop.h"
+@@ -165,7 +166,9 @@ void PwaInstallPageActionController::UpdateVisibility() {
+     return;
+   }
+ 
+-  if (web_contents->IsCrashed()) {
++  if (web_contents->IsCrashed() ||
++      base::CommandLine::ForCurrentProcess()->HasSwitch(
++          "hide-pwa-install-icon")) {
+     Hide();
+     return;
+   }
+diff --git a/chrome/browser/ungoogled_flag_entries.h b/chrome/browser/ungoogled_flag_entries.h
+index 956eab4a..d417e8d9 100644
+--- a/chrome/browser/ungoogled_flag_entries.h
++++ b/chrome/browser/ungoogled_flag_entries.h
+@@ -149,4 +149,9 @@
+      "Hides the close, minimize, and maximize buttons on browser-drawn title "
+      "bars and reclaims their space for tabs. ungoogled-chromium flag.",
+      kOsDesktop, SINGLE_VALUE_TYPE("hide-window-buttons")},
++    {"hide-pwa-install-icon",
++     "Hide install app icon",
++     "Hides the icon in the address bar that offers to install a website as "
++     "an app.",
++     kOsDesktop, SINGLE_VALUE_TYPE("hide-pwa-install-icon")},
+ #endif  // CHROME_BROWSER_UNGOOGLED_FLAG_ENTRIES_H_

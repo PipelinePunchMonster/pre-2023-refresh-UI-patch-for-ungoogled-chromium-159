@@ -1,0 +1,405 @@
+diff --git a/chrome/browser/resources/history/app.css b/chrome/browser/resources/history/app.css
+index 772f7b770..776294404 100644
+--- a/chrome/browser/resources/history/app.css
++++ b/chrome/browser/resources/history/app.css
+@@ -20,6 +20,53 @@
+   height: 100%;
+   line-height: 1.54;  /* 20px. */
+   overflow: hidden;
++
++  /* Classic (pre-2023 refresh) colors for everything on this page. */
++  --cr-primary-text-color: var(--google-grey-900);
++  --cr-secondary-text-color: var(--google-grey-700);
++  --cr-link-color: var(--google-blue-700);
++  --cr-checked-color: var(--google-blue-600);
++  --cr-separator-color: rgba(0, 0, 0, .06);
++  --cr-hover-background-color: rgba(var(--google-grey-900-rgb), .1);
++  --cr-active-background-color: rgba(var(--google-grey-900-rgb), .16);
++  --cr-focus-outline-color: rgba(var(--google-blue-600-rgb), .4);
++  --cr-fallback-color-primary: var(--google-blue-600);
++  --cr-fallback-color-on-primary: white;
++  --cr-fallback-color-on-surface: var(--google-grey-900);
++  --cr-fallback-color-tonal-outline: var(--google-grey-300);
++  --color-button-border: var(--google-grey-300);
++  --color-button-foreground: var(--google-blue-600);
++  --color-button-background-prominent: var(--google-blue-600);
++  --color-button-foreground-prominent: white;
++  --color-menu-background: white;
++  --color-menu-item-foreground: var(--google-grey-900);
++  --cr-button-height: 32px;
++  --cr-card-shadow: rgba(60, 64, 67, .3) 0 1px 2px 0,
++      rgba(60, 64, 67, .15) 0 2px 6px 2px;
++}
++
++@media (prefers-color-scheme: dark) {
++  :host {
++    --cr-primary-text-color: var(--google-grey-200);
++    --cr-secondary-text-color: var(--google-grey-500);
++    --cr-link-color: var(--google-blue-300);
++    --cr-checked-color: var(--google-blue-300);
++    --cr-separator-color: rgba(255, 255, 255, .1);
++    --cr-hover-background-color: rgba(255, 255, 255, .1);
++    --cr-active-background-color: rgba(var(--google-grey-200-rgb), .16);
++    --cr-focus-outline-color: rgba(var(--google-blue-300-rgb), .4);
++    --cr-fallback-color-primary: var(--google-blue-300);
++    --cr-fallback-color-on-primary: var(--google-grey-900);
++    --cr-fallback-color-on-surface: var(--google-grey-200);
++    --cr-fallback-color-tonal-outline: var(--google-grey-700);
++    --color-button-border: var(--google-grey-700);
++    --color-button-foreground: var(--google-blue-300);
++    --color-button-background-prominent: var(--google-blue-300);
++    --color-button-foreground-prominent: var(--google-grey-900);
++    --color-menu-background: rgb(45, 46, 49);
++    --color-menu-item-foreground: var(--google-grey-200);
++    --history-item-time-color: var(--google-grey-500);
++  }
+ }
+ 
+ :host-context([webui-refresh-2026]) {
+diff --git a/chrome/browser/resources/history/history_item.css b/chrome/browser/resources/history/history_item.css
+index d6a7ca095..5be32b60c 100644
+--- a/chrome/browser/resources/history/history_item.css
++++ b/chrome/browser/resources/history/history_item.css
+@@ -20,9 +20,9 @@
+   --actor-icon-floating-offset: 6px;
+   --critical-action-row-padding-start: 20px;
+ <if expr="not is_android">
+-  --item-container-padding-start: 14px;
+-  --favicon-size: 24px;
+-  --website-title-margin-start: 8px;
++  --item-container-padding-start: 10px;
++  --favicon-size: 16px;
++  --website-title-margin-start: 16px;
+ </if>
+ <if expr="is_android">
+   --card-first-last-item-padding: 12px;
+@@ -61,6 +61,13 @@
+ 
+ :host([is-card-start]) #date-accessed {
+   display: block;
++<if expr="not is_android">
++  font-size: 123%;
++  font-weight: 400;
++  letter-spacing: .25px;
++  padding-bottom: 4px;
++  padding-top: 8px;
++</if>
+ }
+ 
+ :host([is-card-start][is-collapsible-day-cards-enabled_]) #date-accessed {
+@@ -158,7 +165,12 @@
+ }
+ 
+ #checkbox {
+-  margin: 0 10px;
++  margin: 12px;
++<if expr="not is_android">
++  --cr-checkbox-checked-box-color: var(--google-blue-600);
++  --cr-checkbox-mark-color: white;
++  --cr-checkbox-unchecked-box-color: var(--google-grey-700);
++</if>
+ <if expr="is_android">
+   margin-inline: 0 14px;
+ </if>
+@@ -177,6 +189,22 @@
+   margin-inline-start: var(--website-title-margin-start);
+ }
+ 
++<if expr="not is_android">
++@media (prefers-color-scheme: light) {
++  #menuButton {
++    --cr-icon-button-fill-color: var(--google-grey-700);
++  }
++}
++
++@media (prefers-color-scheme: dark) {
++  #checkbox {
++    --cr-checkbox-checked-box-color: var(--google-blue-300);
++    --cr-checkbox-mark-color: var(--google-grey-900);
++    --cr-checkbox-unchecked-box-color: var(--google-grey-500);
++  }
++}
++</if>
++
+ /* Styling the element before cr-checkbox is defined is necessary since
+     cr-checkbox is being lazy-loaded. */
+ #checkbox:not(:defined) {
+@@ -195,7 +223,6 @@
+ <if expr="not is_android">
+   color: var(--history-item-time-color);
+   display: flex;
+-  font-size: 12px;
+   min-width: 96px;
+ </if>
+ <if expr="is_android">
+@@ -214,15 +241,15 @@
+ }
+ 
+ #domain {
+-  font-size: 12px;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+ <if expr="not is_android">
+   color: var(--cr-secondary-text-color);
+-  margin-inline-start: 8px;
++  margin-inline-start: 16px;
+ </if>
+ <if expr="is_android">
++  font-size: 12px;
+   align-self: stretch;
+   color: var(--color-sys-on-surface-variant, var(--cr-secondary-text-color));
+   font-weight: 400;
+@@ -233,13 +260,15 @@
+ }
+ 
+ #menuButton {
+-  --cr-icon-button-margin-start: 0;
+-  --cr-icon-button-icon-size: 16px;
+-  --cr-icon-button-size: 24px;
+ <if expr="not is_android">
+-  --cr-icon-button-margin-end: 20px;
++  --cr-icon-button-margin-end: 12px;
++  --cr-icon-button-margin-start: 12px;
++  --cr-icon-button-size: 36px;
+ </if>
+ <if expr="is_android">
++  --cr-icon-button-margin-start: 0;
++  --cr-icon-button-icon-size: 16px;
++  --cr-icon-button-size: 24px;
+   --cr-icon-button-margin-end: 12px;
+ </if>
+ }
+diff --git a/chrome/browser/resources/history/history_list.css b/chrome/browser/resources/history/history_list.css
+index 1a4d6466a..95c8691b0 100644
+--- a/chrome/browser/resources/history/history_list.css
++++ b/chrome/browser/resources/history/history_list.css
+@@ -26,6 +26,21 @@ dialog [slot=body] {
+   white-space: pre-wrap;
+ }
+ 
++cr-button {
++  border-radius: 4px;
++}
++
++cr-action-menu {
++  --cr-menu-shadow: 0 2px 6px rgb(158, 158, 158);
++}
++
++@media (prefers-color-scheme: dark) {
++  cr-action-menu {
++    --cr-menu-shadow: rgba(0, 0, 0, .3) 0 1px 2px 0,
++        rgba(0, 0, 0, .15) 0 3px 6px 2px;
++  }
++}
++
+ /* Chunks are created by cr-infinite-list to improve performance. An
+  * overflow-clip-margin is needed to show the shadows around each card. */
+ .chunk {
+diff --git a/chrome/browser/resources/history/history_list.html.ts b/chrome/browser/resources/history/history_list.html.ts
+index 8289ab3ef..03170de14 100644
+--- a/chrome/browser/resources/history/history_list.html.ts
++++ b/chrome/browser/resources/history/history_list.html.ts
+@@ -26,7 +26,7 @@ export function getHtml(this: HistoryListElement) {
+ </div>
+ 
+ <cr-infinite-list id="infiniteList" class="history-cards"
+-    .items="${this.historyData_}" item-size="36" chunk-size="50" role="grid"
++    .items="${this.historyData_}" item-size="44" chunk-size="50" role="grid"
+     aria-rowcount="${this.historyData_.length}" ?hidden="${!this.hasResults_()}"
+     .scrollTarget="${this.scrollTarget}" .scrollOffset="${this.scrollOffset}"
+     @restore-list-focus="${this.onRestoreListFocus_}"
+diff --git a/chrome/browser/resources/history/history_toolbar.css b/chrome/browser/resources/history/history_toolbar.css
+index a11482d0d..a396368ff 100644
+--- a/chrome/browser/resources/history/history_toolbar.css
++++ b/chrome/browser/resources/history/history_toolbar.css
+@@ -21,6 +21,15 @@ cr-toolbar {
+   --cr-toolbar-left-spacer-width: var(--side-bar-width);
+   --cr-toolbar-field-margin: var(--side-bar-width);
+   flex: 1;
++<if expr="not is_android">
++  --color-toolbar-search-field-background-hover: transparent;
++  --cr-toolbar-icon-container-size: 32px;
++  --cr-toolbar-icon-margin: 4px 6px;
++  --cr-toolbar-search-field-background: var(--google-grey-100);
++  --cr-toolbar-search-field-icon-color: var(--google-grey-700);
++  --cr-toolbar-search-field-term-margin: 0 2px;
++  background-color: white;
++</if>
+ <if expr="is_android">
+   /* Search field 6px side padding sits outside --cr-toolbar-field-width. */
+   --cr-toolbar-field-width: calc(var(--card-max-width) - 12px);
+@@ -30,6 +39,33 @@ cr-toolbar {
+ </if>
+ }
+ 
++<if expr="not is_android">
++/* The field paints this color twice, giving 22% black in total. */
++@media (prefers-color-scheme: dark) {
++  cr-toolbar {
++    --cr-toolbar-search-field-background: rgba(0, 0, 0, .117);
++    --cr-toolbar-search-field-icon-color: var(--google-grey-500);
++    background-color: var(--google-grey-900-white-4-percent);
++    border-bottom: var(--cr-separator-line);
++  }
++}
++
++cr-toolbar::part(search-field) {
++  height: 40px;
++  outline: none;
++  padding: 0;
++}
++
++cr-toolbar::part(search-input) {
++  font-size: 13px;
++  font-weight: 400;
++}
++
++cr-button {
++  border-radius: 4px;
++}
++</if>
++
+ :host([has-drawer]) cr-toolbar,
+ :host([has-drawer]) cr-toolbar-selection-overlay {
+   --cr-toolbar-field-margin: 0;
+diff --git a/chrome/browser/resources/history/shared_style.css b/chrome/browser/resources/history/shared_style.css
+index 53c7f2b2c..76e83210d 100644
+--- a/chrome/browser/resources/history/shared_style.css
++++ b/chrome/browser/resources/history/shared_style.css
+@@ -25,19 +25,22 @@ a {
+ .card-title {
+   align-items: center;
+   display: flex;
+-  line-height: 24px;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+ <if expr="not is_android">
+-  font-size: 16px;
++  border-bottom: 1px solid var(--card-border-color);
++  font-size: 108%;
+   font-weight: 500;
+-  padding: 23px 24px 13px;
++  height: 48px;
++  line-height: 48px;
++  padding: 0 20px;
+ </if>
+ <if expr="is_android">
+   box-sizing: border-box;
+   font-size: 18px;
+   font-weight: 400;
++  line-height: 24px;
+   min-height: 48px;
+   padding: 0 16px;
+ </if>
+@@ -76,9 +79,8 @@ a {
+   background-position: center center;
+   flex: none;
+ <if expr="not is_android">
+-  border-radius: 4px;
+-  height: 24px;
+-  width: 24px;
++  height: 16px;
++  width: 16px;
+ </if>
+ <if expr="is_android">
+   background-color: var(--color-sys-surface-container,
+@@ -98,15 +100,14 @@ a {
+ }
+ 
+ .website-title {
+-  margin-inline-start: 8px;
++<if expr="not is_android">
++  margin-inline-start: 16px;
++</if>
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+-<if expr="not is_android">
+-  font-size: 12px;
+-  font-weight: 500;
+-</if>
+ <if expr="is_android">
++  margin-inline-start: 8px;
+   font-size: 14px;
+   font-weight: 400;
+   line-height: 20px;
+diff --git a/chrome/browser/resources/history/shared_vars.css b/chrome/browser/resources/history/shared_vars.css
+index ee0950516..1f0f2b021 100644
+--- a/chrome/browser/resources/history/shared_vars.css
++++ b/chrome/browser/resources/history/shared_vars.css
+@@ -14,7 +14,7 @@ html {
+   --first-card-padding-top: 24px;
+   --history-item-time-color: #646464;
+   --interactive-color: var(--google-blue-500);
+-  --item-height: 36px;
++  --item-height: 44px;
+   --separator-color: rgba(0, 0, 0, 0.08);
+   --side-bar-width: 256px;
+   --sidebar-footer-text-color: var(--google-grey-700);
+diff --git a/chrome/browser/resources/history/side_bar.css b/chrome/browser/resources/history/side_bar.css
+index c5653cafc..1d4bc1553 100644
+--- a/chrome/browser/resources/history/side_bar.css
++++ b/chrome/browser/resources/history/side_bar.css
+@@ -75,6 +75,7 @@ managed-footnote {
+   align-self: flex-start;
+   flex-shrink: 0;
+   height: 20px;
++  margin-inline-end: 0;
+   padding-inline-end: 12px;
+   width: 20px;
+ }
+diff --git a/chrome/browser/resources/history/side_bar.html.ts b/chrome/browser/resources/history/side_bar.html.ts
+index fcea08239..61d266088 100644
+--- a/chrome/browser/resources/history/side_bar.html.ts
++++ b/chrome/browser/resources/history/side_bar.html.ts
+@@ -16,7 +16,7 @@ export function getHtml(this: HistorySideBarElement) {
+   <a id="history" role="menuitem" class="page-item cr-nav-menu-item"
+       href="${this.getHistoryItemHref_()}" path="${this.getHistoryItemPath_()}"
+       @click="${this.onItemClick_}">
+-    <cr-icon icon="cr:history"></cr-icon>
++    <cr-icon icon="cr:schedule"></cr-icon>
+     $i18n{historyMenuItem}
+     <cr-ripple></cr-ripple>
+   </a>
+diff --git a/chrome/browser/resources/history/synced_device_card.css b/chrome/browser/resources/history/synced_device_card.css
+index d6039fd27..18917a2e0 100644
+--- a/chrome/browser/resources/history/synced_device_card.css
++++ b/chrome/browser/resources/history/synced_device_card.css
+@@ -51,14 +51,21 @@
+ 
+ #right-buttons {
+   color: var(--cr-secondary-text-color);
++  --cr-icon-button-size: 36px;
+ <if expr="not is_android">
+-  margin-inline-end: 24px;
++  margin-inline-end: 12px;
+ </if>
+ <if expr="is_android">
+   margin-inline-end: 12px;
+ </if>
+ }
+ 
++@media (prefers-color-scheme: light) {
++  #right-buttons cr-icon-button {
++    --cr-icon-button-fill-color: var(--google-grey-700);
++  }
++}
++
+ #collapse {
+   overflow: hidden;
+ }
+diff --git a/ui/base/ui_base_features.cc b/ui/base/ui_base_features.cc
+index 3e49dea8c..4bb65c846 100644
+--- a/ui/base/ui_base_features.cc
++++ b/ui/base/ui_base_features.cc
+@@ -520,7 +520,7 @@ BASE_FEATURE_PARAM(bool, kGlassExpandOnHoverEnabled, &kGlassFrame, true);
+ BASE_FEATURE_PARAM(bool, kGlassFrameEnabledByDefault, &kGlassFrame, true);
+ 
+ BASE_FEATURE(kRoundedIcons, base::FEATURE_DISABLED_BY_DEFAULT);
+-BASE_FEATURE(kWebUIRoundedIcons, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_FEATURE(kWebUIRoundedIcons, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ // Updates the default dark neutrals for the theme palette.
+ BASE_FEATURE(kChromeDarkNeutrals26, base::FEATURE_DISABLED_BY_DEFAULT);

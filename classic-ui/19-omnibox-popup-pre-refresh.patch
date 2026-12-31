@@ -1,0 +1,221 @@
+diff --git a/chrome/browser/resources/omnibox_popup/app.css b/chrome/browser/resources/omnibox_popup/app.css
+index 63df732..65daad4 100644
+--- a/chrome/browser/resources/omnibox_popup/app.css
++++ b/chrome/browser/resources/omnibox_popup/app.css
+@@ -24,7 +24,8 @@
+ }
+ 
+ :host([has-visible-matches_]) .dropdownContainer {
+-  padding-bottom: 10px;
++  /* Classic UI: 8px at the bottom, as in the pre-refresh Views popup. */
++  padding-bottom: 8px;
+ }
+ 
+ /**
+diff --git a/chrome/browser/resources/omnibox_popup/shared/omnibox_popup_shared_style.css b/chrome/browser/resources/omnibox_popup/shared/omnibox_popup_shared_style.css
+index 0d455f6..b9047ca 100644
+--- a/chrome/browser/resources/omnibox_popup/shared/omnibox_popup_shared_style.css
++++ b/chrome/browser/resources/omnibox_popup/shared/omnibox_popup_shared_style.css
+@@ -30,7 +30,10 @@
+   --cr-searchbox-match-icon-container-background-fallback: var(--color-omnibox-results-background-hovered);
+   --color-searchbox-background: var(--color-omnibox-results-background);
+   --color-searchbox-foreground: var(--color-omnibox-text);
+-  --color-searchbox-results-background-hovered: var(--color-omnibox-results-background-hover-overlay);
++  /* Classic UI: the hovered row uses the opaque hovered background, as the
++   * pre-refresh Views popup did; the translucent overlay only exists for the
++   * glow animation. */
++  --color-searchbox-results-background-hovered: var(--color-omnibox-results-background-hovered);
+   --color-searchbox-results-background-selected: var(--color-omnibox-results-background-selected);
+   --color-searchbox-results-button-hover: var(--color-omnibox-results-button-ink-drop-row-hovered);
+   --color-searchbox-results-focus-indicator: var(--color-omnibox-results-focus-indicator);
+@@ -55,7 +58,9 @@
+   --color-searchbox-results-url-selected: var(--color-omnibox-results-url-selected);
+   --color-searchbox-results-url: var(--color-omnibox-results-url);
+   --color-searchbox-search-icon-background: var(--color-omnibox-results-icon);
+-  --cr-searchbox-match-text-padding-inline-start: 12px;
++  /* Classic UI: as in the pre-refresh Views popup, the icon is centred 24px
++   * from the popup's left edge and the text starts at 51px. */
++  --cr-searchbox-match-text-padding-inline-start: 13px;
+ 
+   /* Closely resembles the views Omnibox input font size.
+    * TODO(crbug.com/450640041): Investigate webUI blink & views rendering
+@@ -100,11 +105,24 @@
+ }
+ 
+ cr-searchbox-dropdown {
++  --cr-searchbox-dropdown-header-font-size: 1em;
++  --cr-searchbox-dropdown-header-height: auto;
+   --cr-searchbox-dropdown-header-padding-inline-start: 16px;
++  --cr-searchbox-dropdown-header-text-transform: uppercase;
+   --cr-searchbox-icon-container-size: 28px;
+   --cr-searchbox-match-font-weight: 700;
++  --cr-searchbox-match-highlight-border-radius: 0px;
++  --cr-searchbox-match-highlight-margin-inline-end: 0px;
++  /* Classic UI: the 3px blue bar on the keyboard-selected row. */
++  --cr-searchbox-match-focus-indicator-width: 6px;
++  /* Classic UI: the remove button sits 8px from the popup's right edge. */
++  --cr-searchbox-match-padding-inline-end: 7px;
++  /* Classic UI: pill-shaped buttons, as in patch 17. */
++  --cr-searchbox-results-action-chip-border-radius: 13px;
++  --cr-searchbox-results-action-chip-focus-border-radius: 15px;
++  --cr-searchbox-results-action-chip-padding-inline: 12px;
+   --cr-searchbox-match-padding: 6px;
+-  --cr-searchbox-match-padding-inline-start: 16px;
++  --cr-searchbox-match-padding-inline-start: 10px;
+   --cr-searchbox-match-text-padding-inline-end: 8px;
+   --cr-searchbox-results-action-chip-height: 26px;
+   --cr-searchbox-results-search-icon-size: 16px;
+diff --git a/chrome/browser/ui/omnibox/omnibox_next_features.cc b/chrome/browser/ui/omnibox/omnibox_next_features.cc
+index be88f59..615cfe3 100644
+--- a/chrome/browser/ui/omnibox/omnibox_next_features.cc
++++ b/chrome/browser/ui/omnibox/omnibox_next_features.cc
+@@ -47,7 +47,7 @@ namespace omnibox {
+ namespace internal {
+ 
+ // If enabled, shows the omnibox suggestions in the popup in WebUI.
+-BASE_FEATURE(kWebUIOmniboxPopup, DISABLED);
++BASE_FEATURE(kWebUIOmniboxPopup, ENABLED);
+ 
+ // If enabled, Omnibox popup will transition to AI-Mode with the compose-box
+ // panel taking up the whole of the popup, covering the location bar completely.
+diff --git a/ui/webui/resources/cr_components/searchbox/icons/bookmark_cr23_old.svg b/ui/webui/resources/cr_components/searchbox/icons/bookmark_cr23_old.svg
+index a2183f8..18bbf47 100644
+--- a/ui/webui/resources/cr_components/searchbox/icons/bookmark_cr23_old.svg
++++ b/ui/webui/resources/cr_components/searchbox/icons/bookmark_cr23_old.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16"><g clip-path="url(#a)"><path fill="#000" d="m15 5.95-5.03-.42L8 1 6.03 5.54 1 5.96 4.82 9.2l-1.15 4.81L8 11.46l4.33 2.55-1.15-4.81L15 5.96v-.01Zm-4.95 4.96L8 9.7l-2.05 1.21.54-2.27-1.76-1.49 2.32-.19L8 4.77l.95 2.19 2.32.19-1.76 1.49.54 2.27Z"/></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h16v16H0z"/></clipPath></defs></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 1 1 0 -16a8 8 0 0 1 0 16Zm0 -4.96L13.09 15l-0.82 -3.7L15 8.81l-3.59 -0.32L10 5L8.6 8.49L5 8.81l2.73 2.49l-0.82 3.7L10 13.04Z"/></svg>
+diff --git a/ui/webui/resources/cr_components/searchbox/icons/calculator_cr23_old.svg b/ui/webui/resources/cr_components/searchbox/icons/calculator_cr23_old.svg
+index e184d3c..649addd 100644
+--- a/ui/webui/resources/cr_components/searchbox/icons/calculator_cr23_old.svg
++++ b/ui/webui/resources/cr_components/searchbox/icons/calculator_cr23_old.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16"><g fill="#000" clip-path="url(#a)"><path d="M13 5H3v2h10V5Zm0 4H3v2h10V9Z"/></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h16v16H0z"/></clipPath></defs></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 5L12 5L12 7L4 7L4 5L4 5ZM4 9L12 9L12 11L4 11L4 9L4 9Z"/></svg>
+diff --git a/ui/webui/resources/cr_components/searchbox/icons/history_cr23_old.svg b/ui/webui/resources/cr_components/searchbox/icons/history_cr23_old.svg
+index 33e6691..f317be8 100644
+--- a/ui/webui/resources/cr_components/searchbox/icons/history_cr23_old.svg
++++ b/ui/webui/resources/cr_components/searchbox/icons/history_cr23_old.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#041E49" viewBox="0 -960 960 960"><path d="M480-144q-140 0-238-98t-98-238h72q0 109 77.5 186.5T480-216q109 0 186.5-77.5T744-480q0-109-77.5-186.5T480-744q-62 0-114.547 25.6Q312.907-692.8 277-648h107v72H144v-240h72v130q46-60 114.5-95T480-816q70 0 131.133 26.6 61.134 26.6 106.4 71.867 45.267 45.266 71.867 106.4Q816-550 816-480t-26.6 131.133q-26.6 61.134-71.867 106.4-45.266 45.267-106.4 71.867Q550-144 480-144Zm100-200L444-480v-192h72v162l115 115-51 51Z"/></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.99 1A7 7 0 0 1 15 8c0 3.86 -3.14 7 -7.01 7A7 7 0 0 1 1 8c0 -3.86 3.13 -7 6.99 -7ZM8 13.6c3.09 0 5.6 -2.51 5.6 -5.6S11.09 2.4 8 2.4A5.6 5.6 0 0 0 2.4 8c0 3.09 2.51 5.6 5.6 5.6Zm0.35 -9.1v3.68l3.15 1.87l-0.52 0.86L7.3 8.7V4.5h1.05Z"/></svg>
+diff --git a/ui/webui/resources/cr_components/searchbox/icons/page_cr23_old.svg b/ui/webui/resources/cr_components/searchbox/icons/page_cr23_old.svg
+index 14235e6..a1e9152 100644
+--- a/ui/webui/resources/cr_components/searchbox/icons/page_cr23_old.svg
++++ b/ui/webui/resources/cr_components/searchbox/icons/page_cr23_old.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#041E49" viewBox="0 -960 960 960"><path d="M480.276-96Q401-96 331-126q-70-30-122.5-82.5T126-330.958q-30-69.959-30-149.5Q96-560 126-629.5t82.5-122Q261-804 330.958-834q69.959-30 149.5-30Q560-864 629.5-834t122 82.5Q804-699 834-629.276q30 69.725 30 149Q864-401 834-331q-30 70-82.5 122.5T629.276-126q-69.725 30-149 30ZM432-172v-68q-20 0-34-14.1T384-288v-48L175-545q-4 19-5.5 35t-1.5 30q0 115 74.5 203T432-172Zm288-109q18-21 31.5-44t22.359-48.553q8.86-25.553 13.5-52.5Q792-453 792-480q0-94.608-52-172.804T600-768v24q0 29.7-21.15 50.85Q557.7-672 528-672h-96v48q0 20.4-13.8 34.2Q404.4-576 384-576h-48v96h240q20.4 0 34.2 13.8Q624-452.4 624-432v96h41q23 0 39 16t16 39Z"/></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2c5.52 0 10 4.48 10 10c0 5.52 -4.48 10 -10 10S2 17.52 2 12S6.48 2 12 2ZM4 12h4.4c3.41 0.02 4.92 1.73 4.54 5.13H9.49v2.47a8 8 0 0 0 10.5 -8.08C19.33 12.5 18.33 13 17 13c-2.14 0 -3.21 -0.92 -3.21 -2.75h-3.75c-0.27 -2.73 0.68 -4.09 2.87 -4.09c0 -0.97 0.33 -1.6 0.81 -1.97A8 8 0 0 0 4 12Z"/></svg>
+diff --git a/ui/webui/resources/cr_components/searchbox/icons/search_cr23_old.svg b/ui/webui/resources/cr_components/searchbox/icons/search_cr23_old.svg
+index 6badeef..6068b27 100644
+--- a/ui/webui/resources/cr_components/searchbox/icons/search_cr23_old.svg
++++ b/ui/webui/resources/cr_components/searchbox/icons/search_cr23_old.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 16 16"><g clip-path="url(#a)"><path fill="#000" d="M14 12.94 10.16 9.1c1.25-1.76 1.1-4.2-.48-5.78a4.49 4.49 0 0 0-6.36 0 4.49 4.49 0 0 0 0 6.36 4.486 4.486 0 0 0 5.78.48L12.94 14 14 12.94ZM4.38 8.62a3 3 0 0 1 0-4.24 3 3 0 0 1 4.24 0 3 3 0 0 1 0 4.24 3 3 0 0 1-4.24 0Z"/></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h16v16H0z"/></clipPath></defs></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M20.29 19.45L19.93 19.09C21.23 17.59 22.13 15.52 22.13 12.96C22.13 8.23 17.85 4 13.07 4C8.28 4 4 8.23 4 12.96C4 17.69 9.18 21.92 13.26 21.92C15.66 21.92 17.51 21.26 18.98 20.02L19.35 20.38L19.35 21.42L26.01 28L28 26.04L21.35 19.45L20.29 19.45ZM13.07 19.36C9.49 19.36 6.59 16.5 6.59 12.96C6.59 9.43 9.49 6.56 13.07 6.56C16.64 6.56 19.54 9.43 19.54 12.96C19.54 16.5 16.64 19.36 13.07 19.36L13.07 19.36Z"/></svg>
+diff --git a/ui/webui/resources/cr_components/searchbox/icons/star_active_old.svg b/ui/webui/resources/cr_components/searchbox/icons/star_active_old.svg
+index 65e3670..14be9e8 100644
+--- a/ui/webui/resources/cr_components/searchbox/icons/star_active_old.svg
++++ b/ui/webui/resources/cr_components/searchbox/icons/star_active_old.svg
+@@ -1 +1 @@
+-<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 -960 960 960"><path d="m243-144 63-266L96-589l276-24 108-251 108 252 276 23-210 179 63 266-237-141-237 141Z"/></svg>
+\ No newline at end of file
++<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 0.5L5.89 5.56L0.5 6.03L4.59 9.64L3.37 15L8 12.16L12.64 15L11.41 9.64L15.5 6.03L10.11 5.56L8 0.5Z"/></svg>
+diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_action.css b/ui/webui/resources/cr_components/searchbox/searchbox_action.css
+index b73cd28..16bf04e 100644
+--- a/ui/webui/resources/cr_components/searchbox/searchbox_action.css
++++ b/ui/webui/resources/cr_components/searchbox/searchbox_action.css
+@@ -11,13 +11,13 @@
+ 
+ :host {
+   border: solid 1px var(--color-searchbox-results-action-chip);
+-  border-radius: 8px;
++  border-radius: var(--cr-searchbox-results-action-chip-border-radius, 8px);
+   display: flex;
+   height: var(--cr-searchbox-results-action-chip-height, 28px);
+   min-width: 0;
+   outline: none;
+-  padding-inline-end: 8px;
+-  padding-inline-start: 8px;
++  padding-inline-end: var(--cr-searchbox-results-action-chip-padding-inline, 8px);
++  padding-inline-start: var(--cr-searchbox-results-action-chip-padding-inline, 8px);
+   position: relative;
+   transition: background-color 0.25s;
+ }
+diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_dropdown.css b/ui/webui/resources/cr_components/searchbox/searchbox_dropdown.css
+index 8ea2646..54304a4 100644
+--- a/ui/webui/resources/cr_components/searchbox/searchbox_dropdown.css
++++ b/ui/webui/resources/cr_components/searchbox/searchbox_dropdown.css
+@@ -61,7 +61,7 @@ cr-searchbox-match:-webkit-any(:focus-within, [selected]) {
+   font-size: inherit;
+   font-weight: inherit;
+   /* To mirror match typical row height of items in vertical list. */
+-  height: 44px;
++  height: var(--cr-searchbox-dropdown-header-height, 44px);
+   margin-block-end: 0;
+   margin-block-start: 0;
+   outline: none;
+@@ -69,11 +69,12 @@ cr-searchbox-match:-webkit-any(:focus-within, [selected]) {
+   padding-inline-end: 16px;
+   padding-inline-start: var(--cr-searchbox-dropdown-header-padding-inline-start, 12px);
+   padding-top: 6px;
++  text-transform: var(--cr-searchbox-dropdown-header-text-transform, none);
+ }
+ 
+ .header .text {
+   color: var(--color-searchbox-results-foreground-dimmed);
+-  font-size: .875em;
++  font-size: var(--cr-searchbox-dropdown-header-font-size, .875em);
+   font-weight: 500;
+   overflow: hidden;
+   padding-inline-end: 1px;
+diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.css b/ui/webui/resources/cr_components/searchbox/searchbox_match.css
+index 95a95b4..832221a 100644
+--- a/ui/webui/resources/cr_components/searchbox/searchbox_match.css
++++ b/ui/webui/resources/cr_components/searchbox/searchbox_match.css
+@@ -26,7 +26,7 @@
+ #actions-focus-border:has(#action.selected),
+ #actions-focus-border:has(#keyword.selected) {
+   outline: 2px solid var(--color-searchbox-results-action-chip-focus-outline);
+-  border-radius: 10px;
++  border-radius: var(--cr-searchbox-results-action-chip-focus-border-radius, 10px);
+   margin-inline-start: -2px;
+ }
+ 
+@@ -40,7 +40,7 @@
+   display: flex;
+   overflow: hidden;
+   padding-bottom: var(--cr-searchbox-match-padding, 6px);
+-  padding-inline-end: 16px;
++  padding-inline-end: var(--cr-searchbox-match-padding-inline-end, 16px);
+   padding-inline-start: var(--cr-searchbox-match-padding-inline-start, 12px);
+   padding-top: var(--cr-searchbox-match-padding, 6px);
+   position: relative;
+@@ -72,9 +72,9 @@
+ }
+ 
+ :host(:not([is-lens-searchbox_])) .container:not(.actions) {
+-  margin-inline-end: 16px;
+-  border-start-end-radius: 24px;
+-  border-end-end-radius: 24px;
++  margin-inline-end: var(--cr-searchbox-match-highlight-margin-inline-end, 16px);
++  border-start-end-radius: var(--cr-searchbox-match-highlight-border-radius, 24px);
++  border-end-end-radius: var(--cr-searchbox-match-highlight-border-radius, 24px);
+ }
+ 
+ :host-context([has-secondary-side]):host-context([can-show-secondary-side]) .container:not(.actions) {
+@@ -132,7 +132,8 @@
+ }
+ 
+ #focusIndicator {
+-  --searchbox-match-focus-indicator-width_: 7px;
++  --searchbox-match-focus-indicator-width_:
++      var(--cr-searchbox-match-focus-indicator-width, 7px);
+   background-color: var(--color-searchbox-results-focus-indicator);
+   border-radius: 3px;
+   display: none;

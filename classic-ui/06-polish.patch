@@ -1,0 +1,109 @@
+diff --git a/chrome/browser/ui/bookmarks/bookmark_utils.cc b/chrome/browser/ui/bookmarks/bookmark_utils.cc
+index e22886a5..e712e195 100644
+--- a/chrome/browser/ui/bookmarks/bookmark_utils.cc
++++ b/chrome/browser/ui/bookmarks/bookmark_utils.cc
+@@ -295,6 +295,14 @@ bool CanAllBeEditedByUser(
+ 
+ ui::ImageModel GetBookmarkFolderIcon(BookmarkFolderIconType icon_type,
+                                      ui::ColorVariant color) {
++#if BUILDFLAG(IS_WIN)
++  // Classic UI: the yellow Windows folder image.
++  if (icon_type == BookmarkFolderIconType::kNormal) {
++    return ui::ImageModel::FromImageSkia(
++        *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(
++            IDR_FOLDER_CLOSED));
++  }
++#endif
+   const gfx::VectorIcon* icon_id;
+   if (icon_type == BookmarkFolderIconType::kNormal) {
+     icon_id = &(features::IsRoundedIconsEnabled()
+diff --git a/chrome/browser/ui/layout_constants.cc b/chrome/browser/ui/layout_constants.cc
+index 50c747de..3038656d 100644
+--- a/chrome/browser/ui/layout_constants.cc
++++ b/chrome/browser/ui/layout_constants.cc
+@@ -102,7 +102,7 @@ int GetLayoutConstant(LayoutConstant constant) {
+     case LayoutConstant::kLocationBarTrailingIconSize:
+       return GetLayoutConstant(LayoutConstant::kLocationBarIconSize);
+     case LayoutConstant::kNewTabButtonLeadingMargin:
+-      return 0;
++      return 8;
+     case LayoutConstant::kStarRatingIconSize:
+       return 14;
+     case LayoutConstant::kTabAfterTitlePadding:
+@@ -160,6 +160,7 @@ int GetLayoutConstant(LayoutConstant constant) {
+       return 16;
+     case LayoutConstant::kMainBackgroundRegionCornerRadius:
+     case LayoutConstant::kToolbarCornerRadius:
++      return 0;
+     case LayoutConstant::kVerticalTabCornerRadius:
+       return 8;
+     case LayoutConstant::kVerticalTabHeight:
+diff --git a/chrome/browser/ui/views/tabs/common/tab_view_horizontal_layout.cc b/chrome/browser/ui/views/tabs/common/tab_view_horizontal_layout.cc
+index 1f74e499..6e182275 100644
+--- a/chrome/browser/ui/views/tabs/common/tab_view_horizontal_layout.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_view_horizontal_layout.cc
+@@ -122,7 +122,9 @@ views::ProposedLayout TabViewHorizontalLayout::CalculateProposedLayout(
+ 
+   // The bounds for the favicon will include extra width for the attention
+   // indicator, but visually it will be smaller at kFaviconSize wide.
+-  gfx::Rect favicon_bounds(start, contents_rect.y(), 0, 0);
++  gfx::Rect favicon_bounds(
++      start, contents_rect.y() + Center(contents_rect.height(), gfx::kFaviconSize),
++      0, 0);
+   if (showing_icon) {
+     if (center_icon) {
+       // When centering the favicon, the favicon is allowed to escape the normal
+diff --git a/ui/color/material_ui_color_mixer.cc b/ui/color/material_ui_color_mixer.cc
+index fccf8f2f..76c7fbd6 100644
+--- a/ui/color/material_ui_color_mixer.cc
++++ b/ui/color/material_ui_color_mixer.cc
+@@ -74,13 +74,8 @@ void AddMaterialUiColorMixer(ColorProvider* provider,
+   mixer[kColorLoadingGradientMiddle] = {kColorSysGradientPrimary};
+   mixer[kColorLoadingGradientStart] = {SK_ColorTRANSPARENT};
+   mixer[kColorMenuIconOnEmphasizedBackground] = {kColorSysOnTonalContainer};
+-  mixer[kColorMenuSelectionBackground] = {GetResultingPaintColor(
+-      {kColorSysStateHoverOnSubtle}, {kColorMenuBackground})};
+-  mixer[kColorPrimaryBackground] = {kColorSysSurface};
+-  mixer[kColorPrimaryForeground] = {kColorSysOnSurface};
+   mixer[kColorRadioButtonForegroundDisabled] = {
+       kColorSysStateDisabledContainer};
+-  mixer[kColorSecondaryForeground] = {ui::kColorSysOnSurfaceSubtle};
+   mixer[kColorSegmentedButtonBorder] = {kColorSysTonalOutline};
+   mixer[kColorSegmentedButtonForegroundChecked] = {kColorSysOnPrimary};
+   mixer[kColorSegmentedButtonForegroundUnchecked] = {kColorSysOnSurfaceSubtle};
+@@ -111,7 +106,6 @@ void AddMaterialUiColorMixer(ColorProvider* provider,
+   mixer[kColorTextfieldFilledForegroundInvalid] = {kColorSysError};
+   mixer[kColorTextfieldForegroundLabel] = {kColorSysOnSurfaceSubtle};
+   mixer[kColorTextfieldForegroundIcon] = {kColorSysOnSurfaceSubtle};
+-  mixer[kColorTextSelectionBackground] = {kColorSysTonalContainer};
+   mixer[kColorThemeColorPickerCheckmarkBackground] = {kColorSysPrimary};
+   mixer[kColorThemeColorPickerCheckmarkForeground] = {kColorSysOnPrimary};
+   mixer[kColorThemeColorPickerCustomColorIconBackground] = {
+diff --git a/ui/views/controls/menu/menu_config_win.cc b/ui/views/controls/menu/menu_config_win.cc
+index a2dae078..ce504c30 100644
+--- a/ui/views/controls/menu/menu_config_win.cc
++++ b/ui/views/controls/menu/menu_config_win.cc
+@@ -25,6 +25,23 @@ void MenuConfig::InitPlatform() {
+   separator_upper_height = 5;
+   separator_lower_height = 7;
+ 
++  // Classic UI: compact square menus with a 1px outline.
++  item_vertical_margin = 3;
++  item_horizontal_border_padding = 0;
++  menu_horizontal_border_size = 1;
++  nonrounded_menu_vertical_border_size = 4;
++  submenu_horizontal_overlap = 3;
++  use_outer_border = true;
++  separator_height = 7;
++  separator_horizontal_border_padding = 2;
++  arrow_size = 8;
++  arrow_to_edge_padding = 5;
++  reserve_dedicated_arrow_column = true;
++  always_reserve_check_region = true;
++  icon_label_spacing = 12;
++  corner_radius = 0;
++  auxiliary_corner_radius = 0;
++
+   use_bubble_border = corner_radius > 0;
+ }
+ 

@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/resources/downloads/manager.css b/chrome/browser/resources/downloads/manager.css
+index 9a7095ba4..101fdaba1 100644
+--- a/chrome/browser/resources/downloads/manager.css
++++ b/chrome/browser/resources/downloads/manager.css
+@@ -20,10 +20,8 @@
+   height: 100%;
+   overflow: hidden;
+   z-index: 0;
+-}
+ 
+-/* Classic (pre-2023 refresh) colors for everything on this page. */
+-:host {
++  /* Classic (pre-2023 refresh) colors for everything on this page. */
+   --cr-primary-text-color: var(--google-grey-900);
+   --cr-secondary-text-color: var(--google-grey-700);
+   --cr-link-color: var(--google-blue-700);

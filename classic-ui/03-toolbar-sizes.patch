@@ -1,0 +1,130 @@
+diff --git a/chrome/browser/ui/layout_constants.cc b/chrome/browser/ui/layout_constants.cc
+index 01c89d9f..50c747de 100644
+--- a/chrome/browser/ui/layout_constants.cc
++++ b/chrome/browser/ui/layout_constants.cc
+@@ -29,7 +29,7 @@ int GetLayoutConstant(LayoutConstant constant) {
+     case LayoutConstant::kBookmarkBarHeight: {
+       // The fixed margin ensures the bookmark buttons appear centered relative
+       // to the white space above and below.
+-      const int bookmark_bar_attached_vertical_margin = 6;
++      const int bookmark_bar_attached_vertical_margin = 4;
+       return GetLayoutConstant(LayoutConstant::kBookmarkBarButtonHeight) +
+              bookmark_bar_attached_vertical_margin;
+     }
+@@ -38,7 +38,7 @@ int GetLayoutConstant(LayoutConstant constant) {
+     case LayoutConstant::kBookmarkBarButtonPadding:
+       return GetLayoutConstant(LayoutConstant::kToolbarElementPadding);
+     case LayoutConstant::kBookmarkBarButtonImageLabelPadding:
+-      return 6;
++      return 8;
+     case LayoutConstant::kWebAppMenuButtonSize:
+       return 24;
+     case LayoutConstant::kWebAppPageActionIconSize:
+@@ -100,7 +100,7 @@ int GetLayoutConstant(LayoutConstant constant) {
+     case LayoutConstant::kLocationBarLeadingIconSize:
+       return GetLayoutConstant(LayoutConstant::kLocationBarIconSize);
+     case LayoutConstant::kLocationBarTrailingIconSize:
+-      return 20;
++      return GetLayoutConstant(LayoutConstant::kLocationBarIconSize);
+     case LayoutConstant::kNewTabButtonLeadingMargin:
+       return 0;
+     case LayoutConstant::kStarRatingIconSize:
+@@ -112,14 +112,14 @@ int GetLayoutConstant(LayoutConstant constant) {
+     case LayoutConstant::kTabAlertIndicatorIconWidth:
+       return touch_ui ? 12 : 16;
+     case LayoutConstant::kTabCloseButtonSize:
+-      return touch_ui ? 24 : (features::IsRoundedIconsEnabled() ? 14 : 16);
++      return touch_ui ? 24 : 16;
+     case LayoutConstant::kTabHeight:
+       return 34 + GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap);
+     case LayoutConstant::kTabStripHeight:
+       return GetLayoutConstant(LayoutConstant::kTabHeight) +
+              GetLayoutConstant(LayoutConstant::kTabStripPadding);
+     case LayoutConstant::kTabStripPadding:
+-      return 6;
++      return 0;
+     case LayoutConstant::kTabSeparatorHeight:
+       return touch_ui ? 24 : 20;
+     case LayoutConstant::kTabPreTitlePadding:
+@@ -133,10 +133,9 @@ int GetLayoutConstant(LayoutConstant constant) {
+     case LayoutConstant::kTabstripToolbarOverlap:
+       return 1;
+     case LayoutConstant::kToolbarButtonHeight:
+-      return touch_ui ? 48 : 34;
++      return touch_ui ? 48 : 28;
+     case LayoutConstant::kToolbarButtonIconSize:
+-      return touch_ui ? kDefaultTouchableIconSize
+-                      : kDefaultIconSizeChromeRefresh;
++      return touch_ui ? kDefaultTouchableIconSize : 16;
+     case LayoutConstant::kToolbarDividerCornerRadius:
+       return 1;
+     case LayoutConstant::kToolbarDividerHeight:
+@@ -148,17 +147,17 @@ int GetLayoutConstant(LayoutConstant constant) {
+     case LayoutConstant::kToolbarElementPadding:
+       return touch_ui ? 0 : 4;
+     case LayoutConstant::kToolbarIconDefaultMargin:
+-      return touch_ui ? 0 : 2;
++      return GetLayoutConstant(LayoutConstant::kToolbarElementPadding);
+     case LayoutConstant::kToolbarButtonRefreshExpandedMargin:
+       return 5;
+     case LayoutConstant::kLocationBarMargin:
+-      return touch_ui ? 12 : 9;
++      return touch_ui ? 12 : 8;
+     case LayoutConstant::kSidePanelInset:
+       return 8;
+     case LayoutConstant::kPageInfoIconSize:
+-      return 20;
++      return 16;
+     case LayoutConstant::kDownloadIconSize:
+-      return 20;
++      return 16;
+     case LayoutConstant::kMainBackgroundRegionCornerRadius:
+     case LayoutConstant::kToolbarCornerRadius:
+     case LayoutConstant::kVerticalTabCornerRadius:
+@@ -206,10 +205,10 @@ gfx::Insets GetLayoutInsets(LayoutInset inset) {
+       return gfx::Insets(4);
+ 
+     case DOWNLOAD_ROW:
+-      return gfx::Insets::VH(8, 20);
++      return gfx::Insets::VH(8, 16);
+ 
+     case LOCATION_BAR_ICON_INTERIOR_PADDING:
+-      return gfx::Insets::VH(2, 2);
++      return touch_ui ? gfx::Insets::VH(5, 10) : gfx::Insets::VH(4, 8);
+ 
+     case LOCATION_BAR_PAGE_INFO_ICON_PADDING:
+       return touch_ui ? gfx::Insets::VH(5, 10) : gfx::Insets::VH(4, 4);
+@@ -227,14 +226,10 @@ gfx::Insets GetLayoutInsets(LayoutInset inset) {
+     }
+ 
+     case TOOLBAR_BUTTON:
+-      return gfx::Insets(touch_ui ? 12 : 7);
++      return gfx::Insets(touch_ui ? 12 : 6);
+ 
+     case BROWSER_APP_MENU_CHIP_PADDING:
+-      if (touch_ui) {
+-        return GetLayoutInsets(TOOLBAR_BUTTON);
+-      } else {
+-        return gfx::Insets::TLBR(7, 4, 7, 6);
+-      }
++      return GetLayoutInsets(TOOLBAR_BUTTON);
+ 
+     case WEB_APP_APP_MENU_CHIP_PADDING:
+       return gfx::Insets::TLBR(0, 4, 0, 6);
+@@ -243,14 +238,10 @@ gfx::Insets GetLayoutInsets(LayoutInset inset) {
+       return gfx::Insets::TLBR(0, 8, 0, 8);
+ 
+     case AVATAR_CHIP_PADDING:
+-      if (touch_ui) {
+-        return GetLayoutInsets(TOOLBAR_BUTTON);
+-      } else {
+-        return gfx::Insets::TLBR(7, 10, 7, 4);
+-      }
++      return GetLayoutInsets(TOOLBAR_BUTTON);
+ 
+     case TOOLBAR_INTERIOR_MARGIN:
+-      return touch_ui ? gfx::Insets::VH(4, 0) : gfx::Insets::VH(6, 6);
++      return touch_ui ? gfx::Insets() : gfx::Insets::VH(4, 8);
+ 
+     case WEBUI_TAB_STRIP_TOOLBAR_INTERIOR_MARGIN:
+       return gfx::Insets::VH(4, 0);

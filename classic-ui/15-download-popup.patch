@@ -1,0 +1,141 @@
+diff --git a/chrome/browser/ui/download/download_bubble_info_utils.cc b/chrome/browser/ui/download/download_bubble_info_utils.cc
+index 29eb774f5..441a4a544 100644
+--- a/chrome/browser/ui/download/download_bubble_info_utils.cc
++++ b/chrome/browser/ui/download/download_bubble_info_utils.cc
+@@ -28,7 +28,7 @@ namespace {
+ IconAndColor IconAndColorForDangerousUiPattern() {
+   return IconAndColor{&(features::IsRoundedIconsEnabled()
+                             ? vector_icons::kDangerousFilledIcon
+-                            : vector_icons::kDangerousChromeRefreshOldIcon),
++                            : vector_icons::kDangerousOldIcon),
+                       kColorDownloadItemIconDangerous};
+ }
+ 
+@@ -57,7 +57,7 @@ IconAndColor IconAndColorForInterrupted(const DownloadUIModel& model) {
+     case download::DOWNLOAD_DANGER_TYPE_BLOCKED_SCAN_FAILED:
+       return IconAndColor{&(features::IsRoundedIconsEnabled()
+                                 ? views::kInfoIcon
+-                                : views::kInfoChromeRefreshOldIcon),
++                                : views::kInfoOldIcon),
+                           kColorDownloadItemIconDangerous};
+     case download::DOWNLOAD_DANGER_TYPE_FORCE_SAVE_TO_GDRIVE:
+     case download::DOWNLOAD_DANGER_TYPE_FORCE_SAVE_TO_ONEDRIVE:
+@@ -73,7 +73,7 @@ IconAndColor IconAndColorForInterrupted(const DownloadUIModel& model) {
+ #endif  // BUILDFLAG(ENTERPRISE_CLOUD_CONTENT_ANALYSIS)
+       return IconAndColor{&(features::IsRoundedIconsEnabled()
+                                 ? views::kInfoIcon
+-                                : views::kInfoChromeRefreshOldIcon),
++                                : views::kInfoOldIcon),
+                           kColorDownloadItemIconDangerous};
+     }
+     case download::DOWNLOAD_DANGER_TYPE_DANGEROUS_FILE:
+@@ -103,7 +103,7 @@ IconAndColor IconAndColorForInterrupted(const DownloadUIModel& model) {
+       offline_items_collection::FailState::FILE_BLOCKED) {
+     return IconAndColor{
+         &(features::IsRoundedIconsEnabled() ? views::kInfoIcon
+-                                            : views::kInfoChromeRefreshOldIcon),
++                                            : views::kInfoOldIcon),
+         kColorDownloadItemIconDangerous};
+   }
+ 
+@@ -149,7 +149,7 @@ IconAndColor IconAndColorForInProgressOrComplete(const DownloadUIModel& model) {
+         return IconAndColor{
+             &(features::IsRoundedIconsEnabled()
+                   ? vector_icons::kDangerousFilledIcon
+-                  : vector_icons::kDangerousChromeRefreshOldIcon),
++                  : vector_icons::kDangerousOldIcon),
+             kColorDownloadItemIconDangerous};
+       case download::DOWNLOAD_DANGER_TYPE_POTENTIALLY_UNWANTED:
+         return IconAndColor{
+@@ -159,7 +159,7 @@ IconAndColor IconAndColorForInProgressOrComplete(const DownloadUIModel& model) {
+       case download::DOWNLOAD_DANGER_TYPE_SENSITIVE_CONTENT_WARNING:
+         return IconAndColor{&(features::IsRoundedIconsEnabled()
+                                   ? views::kInfoIcon
+-                                  : views::kInfoChromeRefreshOldIcon),
++                                  : views::kInfoOldIcon),
+                             kColorDownloadItemIconWarning};
+       default:
+         break;
+@@ -188,7 +188,7 @@ IconAndColor IconAndColorForInProgressOrComplete(const DownloadUIModel& model) {
+     case download::DOWNLOAD_DANGER_TYPE_SENSITIVE_CONTENT_WARNING:
+       return IconAndColor{&(features::IsRoundedIconsEnabled()
+                                 ? views::kInfoIcon
+-                                : views::kInfoChromeRefreshOldIcon),
++                                : views::kInfoOldIcon),
+                           kColorDownloadItemIconWarning};
+     case download::DOWNLOAD_DANGER_TYPE_PROMPT_FOR_SCANNING:
+     case download::DOWNLOAD_DANGER_TYPE_PROMPT_FOR_LOCAL_PASSWORD_SCANNING:
+@@ -344,14 +344,14 @@ std::vector<DownloadBubbleQuickAction> QuickActionsForDownload(
+           l10n_util::GetStringUTF16(IDS_DOWNLOAD_BUBBLE_RESUME_QUICK_ACTION),
+           &(features::IsRoundedIconsEnabled()
+                 ? vector_icons::kPlayArrowIcon
+-                : vector_icons::kPlayArrowChromeRefreshOldIcon));
++                : vector_icons::kPlayArrowOldIcon));
+     } else {
+       actions.emplace_back(
+           DownloadCommands::Command::PAUSE,
+           l10n_util::GetStringUTF16(IDS_DOWNLOAD_BUBBLE_PAUSE_QUICK_ACTION),
+           &(features::IsRoundedIconsEnabled()
+                 ? vector_icons::kPauseIcon
+-                : vector_icons::kPauseChromeRefreshOldIcon));
++                : vector_icons::kPauseOldIcon));
+     }
+ 
+     actions.emplace_back(
+@@ -359,7 +359,7 @@ std::vector<DownloadBubbleQuickAction> QuickActionsForDownload(
+         l10n_util::GetStringUTF16(IDS_DOWNLOAD_BUBBLE_CANCEL_QUICK_ACTION),
+         &(features::IsRoundedIconsEnabled()
+               ? vector_icons::kCancelIcon
+-              : vector_icons::kCancelChromeRefreshOldIcon));
++              : vector_icons::kCancelOldIcon));
+ 
+   } else {
+     actions.emplace_back(DownloadCommands::Command::SHOW_IN_FOLDER,
+@@ -367,13 +367,13 @@ std::vector<DownloadBubbleQuickAction> QuickActionsForDownload(
+                              IDS_DOWNLOAD_BUBBLE_SHOW_IN_FOLDER_QUICK_ACTION),
+                          &(features::IsRoundedIconsEnabled()
+                                ? vector_icons::kFolderFlippableIcon
+-                               : vector_icons::kFolderChromeRefreshOldIcon));
++                               : vector_icons::kFolderOldIcon));
+     actions.emplace_back(
+         DownloadCommands::Command::OPEN_WHEN_COMPLETE,
+         l10n_util::GetStringUTF16(IDS_DOWNLOAD_BUBBLE_OPEN_QUICK_ACTION),
+         &(features::IsRoundedIconsEnabled()
+               ? vector_icons::kOpenInNewFlippableIcon
+-              : vector_icons::kLaunchChromeRefreshOldIcon));
++              : kOpenInNewOldIcon));
+   }
+ 
+   return actions;
+diff --git a/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc b/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
+index e5cb8d358..a249416f4 100644
+--- a/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
++++ b/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
+@@ -359,8 +359,10 @@ DownloadBubbleRowView::DownloadBubbleRowView(
+   views::InkDrop::UseInkDropForFloodFillRipple(views::InkDrop::Get(this),
+                                                /*highlight_on_hover=*/true,
+                                                /*highlight_on_focus=*/true);
+-  views::InkDrop::Get(this)->SetBaseColor(kColorDownloadBubbleRowHover);
+-  views::InkDrop::Get(this)->SetHighlightOpacity(1.0f);
++  // Classic UI: the faint row highlight from before the 2023 refresh.
++  views::InkDrop::Get(this)->SetBaseColor(
++      views::TypographyProvider::Get().GetColorId(
++          views::style::CONTEXT_BUTTON, views::style::STYLE_SECONDARY));
+ 
+   const int icon_label_spacing = ChromeLayoutProvider::Get()->GetDistanceMetric(
+       views::DISTANCE_RELATED_LABEL_HORIZONTAL);
+diff --git a/chrome/browser/ui/views/download/bubble/download_dialog_view.cc b/chrome/browser/ui/views/download/bubble/download_dialog_view.cc
+index e9ceccaab..25d6adf63 100644
+--- a/chrome/browser/ui/views/download/bubble/download_dialog_view.cc
++++ b/chrome/browser/ui/views/download/bubble/download_dialog_view.cc
+@@ -100,6 +100,10 @@ class ShowAllDownloadsButton : public RichHoverButton {
+                      views::style::CONTEXT_DIALOG_BODY_TEXT,
+                      views::style::STYLE_PRIMARY));
+ 
++    // Classic UI: regular weight, not medium.
++    SetTitleTextStyleAndColor(views::style::STYLE_PRIMARY,
++                              ui::kColorLabelForeground);
++
+     // TODO(pkasting): This class should subclass Button, not HoverButton.
+     image_container_view()->SetProperty(views::kViewIgnoredByLayoutKey, true);
+     label()->SetProperty(views::kViewIgnoredByLayoutKey, true);

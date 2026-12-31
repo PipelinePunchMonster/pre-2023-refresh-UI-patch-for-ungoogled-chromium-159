@@ -1,0 +1,113 @@
+diff --git a/chrome/browser/resources/omnibox_popup/app.css b/chrome/browser/resources/omnibox_popup/app.css
+index 65daad4..bbeecd5 100644
+--- a/chrome/browser/resources/omnibox_popup/app.css
++++ b/chrome/browser/resources/omnibox_popup/app.css
+@@ -24,8 +24,10 @@
+ }
+ 
+ :host([has-visible-matches_]) .dropdownContainer {
+-  /* Classic UI: 8px at the bottom, as in the pre-refresh Views popup. */
+-  padding-bottom: 8px;
++  /* Classic UI: keeps the first row clear of the input, and the last row clear
++   * of the rounded bottom corners. */
++  padding-top: 4px;
++  padding-bottom: 10px;
+ }
+ 
+ /**
+diff --git a/chrome/browser/resources/omnibox_popup/shared/omnibox_popup_shared_style.css b/chrome/browser/resources/omnibox_popup/shared/omnibox_popup_shared_style.css
+index b9047ca..6334e32 100644
+--- a/chrome/browser/resources/omnibox_popup/shared/omnibox_popup_shared_style.css
++++ b/chrome/browser/resources/omnibox_popup/shared/omnibox_popup_shared_style.css
+@@ -58,8 +58,8 @@
+   --color-searchbox-results-url-selected: var(--color-omnibox-results-url-selected);
+   --color-searchbox-results-url: var(--color-omnibox-results-url);
+   --color-searchbox-search-icon-background: var(--color-omnibox-results-icon);
+-  /* Classic UI: as in the pre-refresh Views popup, the icon is centred 24px
+-   * from the popup's left edge and the text starts at 51px. */
++  /* Classic UI: the icon is centred 18px from the popup's left edge, under the
++   * location bar's icon, and the text starts at 45px. */
+   --cr-searchbox-match-text-padding-inline-start: 13px;
+ 
+   /* Closely resembles the views Omnibox input font size.
+@@ -107,7 +107,7 @@
+ cr-searchbox-dropdown {
+   --cr-searchbox-dropdown-header-font-size: 1em;
+   --cr-searchbox-dropdown-header-height: auto;
+-  --cr-searchbox-dropdown-header-padding-inline-start: 16px;
++  --cr-searchbox-dropdown-header-padding-inline-start: 10px;
+   --cr-searchbox-dropdown-header-text-transform: uppercase;
+   --cr-searchbox-icon-container-size: 28px;
+   --cr-searchbox-match-font-weight: 700;
+@@ -122,7 +122,7 @@ cr-searchbox-dropdown {
+   --cr-searchbox-results-action-chip-focus-border-radius: 15px;
+   --cr-searchbox-results-action-chip-padding-inline: 12px;
+   --cr-searchbox-match-padding: 6px;
+-  --cr-searchbox-match-padding-inline-start: 10px;
++  --cr-searchbox-match-padding-inline-start: 4px;
+   --cr-searchbox-match-text-padding-inline-end: 8px;
+   --cr-searchbox-results-action-chip-height: 26px;
+   --cr-searchbox-results-search-icon-size: 16px;
+diff --git a/chrome/browser/ui/views/omnibox/omnibox_popup_webui_base_content.cc b/chrome/browser/ui/views/omnibox/omnibox_popup_webui_base_content.cc
+index be74383..4db4837 100644
+--- a/chrome/browser/ui/views/omnibox/omnibox_popup_webui_base_content.cc
++++ b/chrome/browser/ui/views/omnibox/omnibox_popup_webui_base_content.cc
+@@ -17,6 +17,7 @@
+ #include "chrome/browser/media/webrtc/media_capture_devices_dispatcher.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
++#include "chrome/browser/ui/layout_constants.h"
+ #include "chrome/browser/ui/omnibox/omnibox_controller.h"
+ #include "chrome/browser/ui/omnibox/omnibox_edit_model.h"
+ #include "chrome/browser/ui/omnibox/omnibox_next_features.h"
+@@ -225,9 +226,9 @@ void OmniboxPopupWebUIBaseContent::AddedToWidget() {
+ 
+ gfx::RoundedCornersF OmniboxPopupWebUIBaseContent::GetRoundedCornerRadii()
+     const {
++  // Classic UI: the same curve as the pill-shaped location bar.
+   const float corner_radius =
+-      views::LayoutProvider::Get()->GetCornerRadiusMetric(
+-          ChromeShapeContextTokens::kOmniboxExpandedRadius);
++      GetLayoutConstant(LayoutConstant::kLocationBarHeight) / 2;
+   return gfx::RoundedCornersF(top_rounded_corners_ ? corner_radius : 0,
+                               top_rounded_corners_ ? corner_radius : 0,
+                               corner_radius, corner_radius);
+diff --git a/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.cc b/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.cc
+index 0d8079e..68c66b1 100644
+--- a/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.cc
++++ b/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.cc
+@@ -237,8 +237,9 @@ RoundedOmniboxResultsFrame::RoundedOmniboxResultsFrame(
+     LocationBar* location_bar,
+     bool forward_mouse_events)
+     : contents_(contents), forward_mouse_events_(forward_mouse_events) {
+-  const int corner_radius = views::LayoutProvider::Get()->GetCornerRadiusMetric(
+-      views::Emphasis::kHigh);
++  // Classic UI: the same curve as the pill-shaped location bar.
++  const int corner_radius =
++      GetLayoutConstant(LayoutConstant::kLocationBarHeight) / 2;
+   auto* webui_content = GetOmniboxPopupWebUIBaseContent();
+   // When the page paints the popup's shadow, this frame must not paint a
+   // background, rounded corners or a shadow: the renderer draws all of them,
+@@ -324,7 +325,9 @@ gfx::Insets RoundedOmniboxResultsFrame::GetLocationBarAlignmentInsets() {
+   if (ui::TouchUiController::Get()->touch_ui()) {
+     return gfx::Insets::TLBR(6, 1, 5, 1);
+   }
+-  return gfx::Insets::VH(4, 6);
++  // Classic UI: the popup is exactly as wide as the location bar and starts at
++  // its top edge, so it reads as the location bar extending downwards.
++  return gfx::Insets();
+ }
+ 
+ // static
+@@ -367,8 +370,9 @@ void RoundedOmniboxResultsFrame::SetCutoutVisibility(bool visible) {
+ }
+ 
+ void RoundedOmniboxResultsFrame::SetElevation(int elevation) {
+-  const int corner_radius = views::LayoutProvider::Get()->GetCornerRadiusMetric(
+-      views::Emphasis::kHigh);
++  // Classic UI: the same curve as the pill-shaped location bar.
++  const int corner_radius =
++      GetLayoutConstant(LayoutConstant::kLocationBarHeight) / 2;
+   auto border = std::make_unique<views::BubbleBorder>(
+       views::BubbleBorder::Arrow::NONE,
+       elevation == 0 ? views::BubbleBorder::Shadow::NO_SHADOW
