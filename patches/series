@@ -46,3 +46,4 @@ classic-ui/20-omnibox-popup-match-124.patch
 classic-ui/21-history-page-classic.patch
 classic-ui/22-address-bar-polish.patch
 classic-ui/23-extensions-menu-and-memory-icon.patch
+classic-ui/24-disable-skia-graphite.patch
